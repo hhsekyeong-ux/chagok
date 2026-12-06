@@ -314,6 +314,10 @@ span.gcar{visibility:hidden}
 .gmini{width:36px;height:36px;border-radius:10px;border:0;background:var(--fill);font-weight:800;font-size:16px;flex:none;padding:0;color:var(--ink)}
 .gmini.del{color:var(--red)}
 .gedit{display:grid;gap:10px}
+.ggrid{display:grid;gap:14px;align-items:start}
+.ggrid .goal{margin-bottom:0}
+.ggrid.w2{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:820px){.ggrid.w2{grid-template-columns:minmax(0,1fr);gap:14px}}
 .gsc{font-size:12px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:99px;padding:3px 8px;flex:none;white-space:nowrap}
 .gsc.low{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
 .gt small{display:block;font-size:12px;font-weight:600;color:var(--soft);text-decoration:none}
@@ -639,11 +643,13 @@ function tickNode(gid,id){
     return null;
   });
 }
+/* one child with 2+ goals: cards sit side by side at the full 함께 width */
+const wideGoals=()=>tab==='goals'&&who!=='all'&&goals.filter(g=>g.kid===who).length>1;
 function goalsCol(kid){
   const k=KIDS[kid],gs=goals.filter(g=>g.kid===kid).sort((a,b)=>(a.created||0)-(b.created||0));
   let html=`<h2 class="sh" style="margin-top:0"><span>${esc(k.name)} 목표<small>${gs.length}</small></span><button class="link" type="button" data-act="newGoal" data-kid="${kid}">+ 목표 만들기</button></h2>`;
   if(!gs.length)html+='<div class="card" style="margin-bottom:14px"><p class="empty">책 한 권 완독처럼 오래 걸리는 목표를 만들어요. 해야 할 일을 단계별로 나눠 하나씩 체크해요.</p></div>';
-  return html+gs.map(goalCard).join('');
+  return html+`<div class="ggrid${wideGoals()?' w2':''}">${gs.map(goalCard).join('')}</div>`;
 }
 function goalCard(g){
   const L=gLeaves(g),d=L.filter(x=>x.done).length,rest=L.length-d,p=L.length?Math.round(d/L.length*100):0,ed=gEdit===g.id;
@@ -891,14 +897,14 @@ function markDirty(){dirty=true;const b=$('saveBar');if(b)b.hidden=false}
 function render(soft){
   const n=new Date();$('today').textContent=`${n.getMonth()+1}월 ${n.getDate()}일 ${WD[n.getDay()]}요일`;
   const kids=ks();
-  $('app').classList.toggle('two',kids.length===2&&tab!=='week');
+  $('app').classList.toggle('two',(kids.length===2&&tab!=='week')||wideGoals());
   $('app').classList.toggle('weekwide',tab==='week');
   for(const b of $('who').children){b.setAttribute('aria-pressed',b.dataset.v===who);if(KIDS[b.dataset.v])b.textContent=KIDS[b.dataset.v].name}
   for(const b of $('tabs').children){if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
   let html='';
   if(tab==='home')html=`<div class="cols">${kids.map(kid=>`<div class="col" style="${KIDS[kid].v}">${homeCol(kid)}</div>`).join('')}</div>`;
   if(tab==='week')html=weekView();
-  if(tab==='goals')html=`<div class="cols">${kids.map(kid=>`<div class="col" style="${KIDS[kid].v}">${goalsCol(kid)}</div>`).join('')}</div>`;
+  if(tab==='goals')html=wideGoals()?`<div style="${KIDS[who].v}">${goalsCol(who)}</div>`:`<div class="cols">${kids.map(kid=>`<div class="col" style="${KIDS[kid].v}">${goalsCol(kid)}</div>`).join('')}</div>`;
   if(tab==='setup')html=setupView();
   const ae=document.activeElement,fid=ae&&ae.id&&$('view').contains(ae)?ae.id:null,fval=fid&&ae.tagName==='INPUT'?ae.value:null;
   if(!(soft&&tab==='setup'&&dirty))$('view').innerHTML=html;
