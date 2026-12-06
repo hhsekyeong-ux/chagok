@@ -334,6 +334,7 @@ span.gcar{visibility:hidden}
 .gdue.late{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
 .gday{margin-left:4px;font-size:.85em;font-weight:700;color:var(--soft);white-space:nowrap}
 .gnd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 6px 62px;font-size:13px;font-weight:700;color:var(--soft)}
+.gnx{width:36px;height:36px;border:0;border-radius:9px;background:var(--fill);color:var(--soft);font-size:15px}
 .gnd input{min-height:36px;max-width:170px;font-size:14px;padding:0 8px}
 .gwb{display:flex;align-items:center;justify-content:space-between;gap:10px;background:color-mix(in srgb,var(--c) 10%,var(--card));border-radius:14px;padding:12px}
 .gwb b{display:block;font-size:15px}
@@ -447,6 +448,7 @@ span.gcar{visibility:hidden}
     <label><span id="rWrongL">틀린 문제 번호</span><textarea id="rWrong" maxlength="3000" rows="2" style="min-height:60px"></textarea></label>
     <p class="hint" id="rHint" style="margin:-8px 0 0"></p>
     <div class="row2"><label>할 날짜 (계획)<input id="rDue" type="date"></label><label>끝나는 날 (여러 날이면)<input id="rEnd" type="date"></label></div>
+    <button type="button" class="link" id="rNoDate" style="justify-self:start;margin-top:-8px">날짜 빼기 (일정에서 없애기)</button>
     <label>푼 날짜<input id="rDate" type="date"></label>
     <label>메모 (선택)<input id="rMemo" maxlength="80" placeholder="예: 서술형 약함"></label>
     <label class="ck"><input id="rDone" type="checkbox"><span id="rDoneL">이 단원 끝냈어요</span></label>
@@ -711,7 +713,7 @@ function nodeHtml(g,n,ed){
   if(ed)h+=`<input class="gin" id="gi-${g.id}-${n.id}" data-gname="${g.id}" data-n="${n.id}" value="${esc(n.t)}" maxlength="40" aria-label="항목 이름"><button type="button" class="gmini" data-gup="${g.id}" data-n="${n.id}" aria-label="위로">↑</button><button type="button" class="gmini" data-gadd="${g.id}" data-n="${n.id}" aria-label="${esc(n.t)} 아래에 하위 항목 추가">+</button><button type="button" class="gmini del" data-gdel="${g.id}" data-n="${n.id}" aria-label="${esc(n.t)} 지우기">✕</button>`;
   else{const pr=has?rate(L):null;h+=`<button type="button" class="gt" ${has?`data-gtog="${esc(key)}"`:`data-grec="${g.id}" data-n="${n.id}"`}>${esc(n.t)}${dueTag(n)}${!has&&n.rec&&n.rec.wrong?`<small>${isWG(g)?'틀린 단어 '+esc(wordItems(n.rec.wrong).map(x=>x.w).join(', ')):'틀린 번호 '+esc(n.rec.wrong)}</small>`:''}</button>${has?`${pr!=null?`<span class="gsc${pr<70?' low':''}">${pr}%</span>`:''}<span class="gc">${a}/${L.length}</span>`:recBadge(n)}`}
   h+='</div>';
-  if(ed)h+=`<div class="gnd"><span>날짜</span><input type="date" id="gn-${g.id}-${n.id}" data-gnd="${g.id}" data-n="${n.id}" value="${esc(n.due||'')}" aria-label="${esc(n.t)} 할 날짜"><span>~</span><input type="date" id="ge-${g.id}-${n.id}" data-gnde="${g.id}" data-n="${n.id}" value="${esc(n.end||'')}" aria-label="${esc(n.t)} 끝나는 날"></div>`;
+  if(ed)h+=`<div class="gnd"><span>날짜</span><input type="date" id="gn-${g.id}-${n.id}" data-gnd="${g.id}" data-n="${n.id}" value="${esc(n.due||'')}" aria-label="${esc(n.t)} 할 날짜"><span>~</span><input type="date" id="ge-${g.id}-${n.id}" data-gnde="${g.id}" data-n="${n.id}" value="${esc(n.end||'')}" aria-label="${esc(n.t)} 끝나는 날">${n.due?`<button type="button" class="gnx" data-gnx="${g.id}" data-n="${n.id}" aria-label="${esc(n.t)} 날짜 빼기">✕</button>`:''}</div>`;
   if(open)h+=`<ul>${n.ch.map(c=>nodeHtml(g,c,ed)).join('')}</ul>`;
   return h+'</li>';
 }
@@ -765,7 +767,7 @@ function openRec(gid,id){
   $('rWrong').placeholder=rWG?'예: receive: 받다\nseparate: 분리하다':'예: 3, 7, 12~15';
   $('rHint').textContent=rWG?'한 줄에 하나씩(또는 쉼표로) 적어요. 뜻은 "단어: 뜻"처럼 붙이면 누적 테스트에 같이 나와요. 틀린 단어 수만큼 맞은 개수를 계산해요.':'틀린 번호를 넣으면 맞은 개수를 알아서 계산해요.';
   $('rDoneL').textContent=rWG?'이 Day 끝냈어요':'이 단원 끝냈어요';
-  $('rTotal').value=r.total??'';$('rCorrect').value=r.correct??'';$('rWrong').value=r.wrong||'';$('rDate').value=r.date||today();$('rMemo').value=r.memo||'';$('rDue').value=w.n.due||'';$('rEnd').value=w.n.end||'';
+  $('rTotal').value=r.total??'';$('rCorrect').value=r.correct??'';$('rWrong').value=r.wrong||'';$('rDate').value=r.date||today();$('rMemo').value=r.memo||'';$('rDue').value=w.n.due||'';$('rEnd').value=w.n.end||'';$('rNoDate').hidden=!w.n.due;
   $('rDone').checked=!!w.n.done;$('rDel').hidden=!w.n.rec;$('rErr').textContent='';
   rPaint();$('rSheet').classList.add('open');setTimeout(()=>$('rTotal').focus(),30);
 }
@@ -778,11 +780,14 @@ $('rCorrect').oninput=()=>{rCorrectE=$('rCorrect').value!=='';$('rDone').checked
 $('rCancel').onclick=closeRec;
 $('rSheet').onclick=e=>{if(e.target===$('rSheet'))closeRec()};
 $('rDel').onclick=()=>{const gid=rG,id=rN;closeRec();mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r||!r.n.rec)return false;delete r.n.rec;return `${r.n.t} 기록을 지웠어요`})};
+/* phones can't always empty a date box, so taking an item off the calendar is its own button */
+$('rNoDate').onclick=()=>{const gid=rG,id=rN;closeRec();clearDates(gid,id)};
+function clearDates(gid,id){mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r||!r.n.due)return false;const was=[r.n.due,r.n.end];setDates(r.n,'','');
+  toast(`${r.n.t} 날짜를 뺐어요`,()=>mutGoal(gid,g2=>{const x=findNode(g2.nodes,id);if(!x)return false;setDates(x.n,was[0],was[1]);return null}));return null})}
 $('rf').onsubmit=e=>{
   e.preventDefault();
   const t=num($('rTotal').value),c=num($('rCorrect').value),wr=$('rWrong').value.trim(),memo=$('rMemo').value.trim(),date=$('rDate').value,done=$('rDone').checked,due=$('rDue').value,end=$('rEnd').value;
-  if(end&&!due){$('rErr').textContent='끝나는 날을 넣으려면 할 날짜도 넣어 주세요.';return}
-  if(end&&end<due){$('rErr').textContent='끝나는 날이 할 날짜보다 빨라요.';return}
+  if(end&&due&&end<due){$('rErr').textContent='끝나는 날이 할 날짜보다 빨라요.';return}
   if(t!=null&&(t<1||!Number.isInteger(t))){$('rErr').textContent=(rWG?'단어 수':'문제 수')+'는 1 이상의 정수로 넣어 주세요.';return}
   if(c!=null&&(c<0||!Number.isInteger(c))){$('rErr').textContent='맞은 개수는 0 이상의 정수로 넣어 주세요.';return}
   if(c!=null&&t==null){$('rErr').textContent='문제 수도 넣어 주세요.';return}
@@ -801,6 +806,7 @@ function goalClick(b){
   if(b.dataset.gkid){const kid=b.dataset.gkid;if(who!=='all'&&who!==kid){who=kid;saveView()}mutGoal(b.dataset.gid,g=>{if(g.kid===kid)return false;g.kid=kid;return `${KIDS[kid].name} 목표로 옮겼어요`});render();return true}
   if(b.dataset.gtog){const k=b.dataset.gtog;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);saveOpen();render();return true}
   if(b.dataset.gtick){tickNode(b.dataset.gtick,b.dataset.n);return true}
+  if(b.dataset.gnx){clearDates(b.dataset.gnx,b.dataset.n);return true}
   if(b.dataset.gadd){const gid=b.dataset.gadd,pid=b.dataset.n,c={id:nid(),t:'새 항목',done:false};
     gFocus='gi-'+gid+'-'+c.id;
     mutGoal(gid,g=>{if(!pid){g.nodes.push(c);return null}const r=findNode(g.nodes,pid);if(!r)return false;r.n.ch=(r.n.ch||[]).concat(c);gOpen.add(gid+'/'+pid);saveOpen();return null});return true}
