@@ -930,7 +930,7 @@ function render(soft){
   else if(fid){const x=$(fid);if(x&&x!==document.activeElement){if(fval!=null)x.value=fval;x.focus()}}
   $('addBtn').hidden=tab==='setup';$('addTxt').textContent=tab==='goals'?'목표 추가':'추가';
   $('sample').innerHTML=tab==='home'&&items.some(h=>h.sample)?`<div class="banner"><span>지금 보이는 것 중 일부는 예시예요.</span><button class="btn" type="button" data-act="clearSamples">예시 지우기</button></div>`:'';
-  const subs=[...new Set([...sched.jg,...sched.js].map(s=>s.sub).concat(items.filter(h=>!isTask(h)).map(h=>h.sub)).filter(Boolean))];
+  const subs=[...new Set([...sched.jg,...sched.js].map(s=>s.sub).filter(Boolean))];
   $('subList').innerHTML=subs.map(s=>`<option value="${esc(s)}">`).join('');
 }
 function go(t){if(!TABS.includes(t))t='home';if(t===tab)return;if(tab==='setup'&&dirty&&t!=='setup'){}tab=t;if(t==='setup'&&!dirty)initDraft();try{if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
@@ -946,7 +946,8 @@ function fPaint(){
   $('fText').placeholder=tk?'예: 독서 30분':'예: 쎈 B단계 45~52쪽';
   $('fWho').innerHTML=Object.entries(KIDS).map(([id,k])=>`<button type="button" style="${k.v}" data-kid="${id}" aria-pressed="${id===fKid}">${k.name}</button>`).join('');
   const fromS=sched[fKid].map(s=>[s.sub,daysTxt(s.days)]);
-  const extra=[...new Set(items.filter(h=>h.kid===fKid&&!isTask(h)).map(h=>h.sub))].filter(s=>s&&!fromS.some(x=>x[0]===s)).slice(0,6).map(s=>[s,'']);
+  /* only the classes in 학원 설정; a subject deleted there no longer shows (an old homework's own subject stays while editing it) */
+  const extra=editId&&fSubSel&&!fromS.some(x=>x[0]===fSubSel)?[[fSubSel,'']]:[];
   $('fSubs').innerHTML=fromS.concat(extra).map(([s,d])=>`<button type="button" data-sub="${esc(s)}" aria-pressed="${s===fSubSel}">${esc(s)}${d?`<small>${d}</small>`:''}</button>`).join('');
   $('fDays').innerHTML=WORDER.map(i=>`<button type="button" data-wd="${i}" aria-pressed="${repDays.has(i)}">${WD[i]}</button>`).join('');
 }
