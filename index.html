@@ -36,7 +36,7 @@ h1{margin:0;font-size:32px;font-weight:800;line-height:1.15;letter-spacing:-.03e
 .seg{display:inline-flex;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:12px;padding:3px;gap:2px}
 .seg button{min-height:38px;padding:0 16px;border:0;border-radius:9px;background:none;font-weight:700;font-size:15px;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.tabs{max-width:600px;margin:0 auto 18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--card);border-radius:16px;padding:4px}
+.tabs{max-width:640px;margin:0 auto 18px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--card);border-radius:16px;padding:4px}
 .tabs button{min-height:48px;border:0;background:none;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:15px;color:var(--soft)}
 .tabs svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tabs button[aria-current=page]{background:var(--ink);color:var(--bg)}
@@ -279,18 +279,71 @@ input:focus,textarea:focus{border-color:color-mix(in srgb,var(--ink) 25%,transpa
  .app.weekwide .wd.now{box-shadow:none;background:light-dark(#f6fbf8,#151d19)}
  .app.weekwide .wdb{min-height:260px;padding:10px 8px}
 }
+.hbtn{all:unset;cursor:pointer;border-radius:10px}
+.hbtn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+/* 목표 tab */
+.goal{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px;margin-bottom:14px}
+.ghd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ghd h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.gmeta{font-size:13px;color:var(--soft);font-weight:600;margin-top:4px}
+.gpct{font-size:24px;font-weight:800;color:var(--c);white-space:nowrap;display:grid;justify-items:end;line-height:1.1}
+.gpct small{font-size:12px;color:var(--soft);font-weight:700}
+.ghd .link{white-space:nowrap}
+.gpb{height:8px;border-radius:99px;background:var(--fill);overflow:hidden}
+.gpb i{display:block;height:100%;background:var(--c);border-radius:inherit}
+.gnext{background:var(--fill);border-radius:14px;padding:10px 12px;display:grid;gap:4px}
+.gnext>p{margin:0;font-size:12px;font-weight:800;color:var(--soft)}
+.gnext .gnr{min-height:44px}
+.gpath{display:block;font-size:12px;font-weight:600;color:var(--soft)}
+.gyay{margin:0;font-weight:800;color:var(--c)}
+.gtree,.gtree ul{list-style:none;margin:0;padding:0}
+.gtree ul{padding-left:12px;margin-left:12px;border-left:2px solid var(--line)}
+.gnr{display:flex;align-items:center;gap:6px;min-height:42px}
+.gcar{width:24px;height:34px;border:0;background:none;color:var(--soft);font-size:20px;font-weight:800;flex:none;display:grid;place-items:center;padding:0;transition:transform .15s}
+.gcar[aria-expanded=true]{transform:rotate(90deg)}
+span.gcar{visibility:hidden}
+.gck{width:26px;height:26px;border-radius:8px;border:2px solid color-mix(in srgb,var(--c) 60%,transparent);background:var(--card);flex:none;display:grid;place-items:center;padding:0}
+.gck svg{width:15px;height:15px;stroke:var(--on,#fff);stroke-width:3.2;fill:none;opacity:0}
+.gck[aria-pressed=true]{background:var(--c);border-color:var(--c)}
+.gck[aria-pressed=true] svg{opacity:1}
+.gck.part{background:linear-gradient(var(--c),var(--c)) center/10px 3px no-repeat,var(--card)}
+.gt{flex:1;min-width:0;border:0;background:none;text-align:left;font-size:15px;font-weight:600;padding:6px 0;color:var(--ink);overflow-wrap:anywhere}
+.gn.done>.gnr>.gt{color:var(--soft);text-decoration:line-through}
+.gc{font-size:12px;font-weight:700;color:var(--soft);flex:none}
+.gin{flex:1;min-width:0;min-height:38px;padding:0 10px;font-size:15px}
+.gmini{width:36px;height:36px;border-radius:10px;border:0;background:var(--fill);font-weight:800;font-size:16px;flex:none;padding:0;color:var(--ink)}
+.gmini.del{color:var(--red)}
+.gedit{display:grid;gap:10px}
+.gsc{font-size:12px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:99px;padding:3px 8px;flex:none;white-space:nowrap}
+.gsc.low{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.gt small{display:block;font-size:12px;font-weight:600;color:var(--soft);text-decoration:none}
+.grec{border-top:1px solid var(--line);padding-top:4px}
+.grec>button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;font-weight:800;font-size:14px;color:var(--ink);min-height:40px;padding:0}
+.grl{list-style:none;margin:0;padding:0;display:grid}
+.grl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.grl li:first-child{border-top:0}
+.grl b{font-weight:700}
+.grl .w{grid-column:1/-1;font-size:13px;color:var(--red);font-weight:600}
+.grl .m{grid-column:1/-1;font-size:13px;color:var(--soft)}
+.grl .d{font-size:12px;color:var(--soft);font-weight:600}
+.gacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.gacts .btn{min-height:40px}
+.gunits{display:grid;gap:10px}
+.gunits label{font-size:13px}
+.gunits input{min-height:42px}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <header class="top">
-    <div><h1>차곡차곡 <span aria-hidden="true">🐿️</span></h1><p class="date" id="today"></p></div>
+    <div><h1><button type="button" class="hbtn" id="homeAll" title="둘이 함께 보기">차곡차곡 <span aria-hidden="true">🐿️</span></button></h1><p class="date" id="today"></p></div>
     <div class="seg" id="who" role="group" aria-label="누구 보기"><button type="button" data-v="jg"></button><button type="button" data-v="js"></button><button type="button" data-v="all">함께</button></div>
   </header>
   <nav class="tabs" id="tabs" aria-label="메뉴">
     <button type="button" data-tab="home"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>숙제</button>
     <button type="button" data-tab="words"><svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 2h12v-4M9 8h6M9 12h4"/></svg>단어 테스트</button>
     <button type="button" data-tab="week"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>주간 일정</button>
+    <button type="button" data-tab="goals"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg>목표</button>
     <button type="button" data-tab="setup"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>학원 설정</button>
   </nav>
   <div id="sample"></div>
@@ -354,6 +407,48 @@ input:focus,textarea:focus{border-color:color-mix(in srgb,var(--ink) 25%,transpa
     <div class="acts"><button type="button" class="btn danger" id="wDel" hidden>삭제</button><button type="button" class="btn" id="wCancel">취소</button><button type="submit" class="btn main2" id="wSave">저장</button></div>
   </form>
 </div>
+<div class="sheet" id="gSheet">
+  <form class="panel" id="gf" novalidate>
+    <h2>목표 만들기</h2>
+    <div><div class="lbl">누구</div><div class="pick who" id="gWho"></div></div>
+    <div><div class="lbl">틀</div><div class="pick" id="gTpl"><button type="button" data-tpl="book">문제집 단계별</button><button type="button" data-tpl="word">단어책 완독</button><button type="button" data-tpl="custom">직접 만들기</button></div></div>
+    <label>목표 이름<input id="gTitle" maxlength="40"></label>
+    <div id="gBookBox" style="display:grid;gap:14px">
+      <label>책 이름<input id="gSeries" maxlength="30" placeholder="예: 에이급 수학"></label>
+      <label>푸는 순서 (책을 → 로 이어요)<textarea id="gTracks" placeholder="2-1 → 3-1 → 1-2 → 2-2 → 3-2"></textarea></label>
+      <p class="hint" style="margin:-8px 0 0">줄 앞에 이름을 붙일 수 있어요. 예: 대수: 2-1 → 3-1</p>
+      <div id="gLinesWrap" hidden><div class="lbl">줄이 여러 개일 때</div><div class="pick" id="gLines"><button type="button" data-lines="seq">줄 순서대로 하나씩</button><button type="button" data-lines="par">동시에 나란히</button></div><p class="hint" id="gLinesHint" style="margin:8px 0 0"></p></div>
+      <label>단계 (푸는 순서대로, 쉼표로 나눠요)<input id="gSteps" maxlength="60" value="B스텝, A스텝"></label>
+      <div><div class="lbl">순서</div><div class="pick" id="gOrder"><button type="button" data-ord="step">한 단계씩 트랙 전체를 먼저</button><button type="button" data-ord="book">책마다 단계를 차례로</button></div><p class="hint" id="gOrdHint" style="margin:8px 0 0"></p></div>
+      <div><div class="lbl">책마다 단원 (쉼표로 나누거나 단원 수만 넣어도 돼요. 비워 두면 단원 없이 만들어요)</div><p class="hint" id="gUnitHint" style="margin:0 0 8px"></p><div class="gunits" id="gUnits"></div></div>
+    </div>
+    <div id="gWordBox" style="display:grid;gap:14px">
+      <label>단어책 이름<input id="gWBook" maxlength="40" placeholder="예: 워드마스터 중등 고난도"></label>
+      <div class="row3"><label>단위<input id="gUnitName" maxlength="10" value="Day"></label><label>시작<input id="gFrom" type="number" inputmode="numeric" min="0" max="999" value="1"></label><label>끝<input id="gTo" type="number" inputmode="numeric" min="1" max="999" placeholder="40"></label></div>
+      <label class="ck"><input id="gGroup" type="checkbox" checked>10개씩 묶어서 보기</label>
+    </div>
+    <label>목표일 (선택)<input id="gDue" type="date"></label>
+    <p class="hint" id="gPrev"></p>
+    <p class="err" id="gErr"></p>
+    <div class="acts"><button type="button" class="btn" id="gCancel">취소</button><button type="submit" class="btn main2" id="gSave">만들기</button></div>
+  </form>
+</div>
+<div class="sheet" id="rSheet">
+  <form class="panel" id="rf" novalidate>
+    <div><h2 id="rTitle" style="margin:0">단원 기록</h2><p class="hint" id="rPath" style="margin:4px 0 0"></p></div>
+    <div class="row3">
+      <label>문제 수<input id="rTotal" class="big" type="number" inputmode="numeric" min="1" max="999" placeholder="40"></label>
+      <label>맞은 개수<input id="rCorrect" class="big" type="number" inputmode="numeric" min="0" max="999" placeholder="-"></label>
+      <div style="display:grid;gap:8px"><span class="lbl" style="margin:0">정답률</span><div class="pct" id="rPct">–</div></div>
+    </div>
+    <label>틀린 문제 번호<input id="rWrong" maxlength="300" placeholder="예: 3, 7, 12~15" inputmode="text"></label>
+    <p class="hint" id="rHint" style="margin:-8px 0 0">틀린 번호를 넣으면 맞은 개수를 알아서 계산해요.</p>
+    <div class="row2"><label>푼 날짜<input id="rDate" type="date"></label><label>메모 (선택)<input id="rMemo" maxlength="80" placeholder="예: 서술형 약함"></label></div>
+    <label class="ck"><input id="rDone" type="checkbox">이 단원 끝냈어요</label>
+    <p class="err" id="rErr"></p>
+    <div class="acts"><button type="button" class="btn danger" id="rDel" hidden>기록 지우기</button><button type="button" class="btn" id="rCancel">취소</button><button type="submit" class="btn main2" id="rSave">저장</button></div>
+  </form>
+</div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo">되돌리기</button></div>
 
 <div class="login" id="login" hidden>
@@ -378,7 +473,7 @@ const WD=['일','월','화','수','목','금','토'],WORDER=[1,2,3,4,5,6,0];
 /* schedules and settings live in the database, never in this public file */
 const SCHED0={jg:[],js:[]};
 const SET0={jg:{grade:'',book:'',count:'',wdays:[1,3,5]},js:{grade:'',book:'',count:'',wdays:[1,3,5]}};
-const TABS=['home','words','week','setup'];
+const TABS=['home','words','week','goals','setup'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -550,6 +645,203 @@ function weekView(){
   return html+'</div>';
 }
 
+/* ---------- 목표 tab: each goal is a tree in cfg/goal-<id> ---------- */
+/* goal {kid,title,due,par,nodes:[{id,t,done,doneAt,ch:[...]}],created}. A node with children is done when all its leaves are. */
+let goals=[],goalColl=null,gEdit=null,gFocus=null,gOpen=new Set();const GK='hw-goals';
+try{gOpen=new Set(JSON.parse(localStorage.getItem('hw-gopen')||'[]'))}catch(e){}
+const saveOpen=()=>{try{localStorage.setItem('hw-gopen',JSON.stringify([...gOpen].slice(-500)))}catch(e){}};
+const okNode=n=>n&&typeof n.id==='string'&&typeof n.t==='string'&&(n.ch==null||(Array.isArray(n.ch)&&n.ch.every(okNode)));
+const okGoal=g=>g&&typeof g.id==='string'&&g.kid in KIDS&&typeof g.title==='string'&&Array.isArray(g.nodes)&&g.nodes.every(okNode);
+const nid=()=>Math.random().toString(36).slice(2,9);
+const hasCh=n=>!!(n.ch&&n.ch.length);
+const leaves=n=>hasCh(n)?n.ch.flatMap(leaves):[n];
+const gLeaves=g=>g.nodes.flatMap(leaves);
+function findNode(nodes,id){for(const n of nodes){if(n.id===id)return{n,list:nodes};if(hasCh(n)){const r=findNode(n.ch,id);if(r)return r}}return null}
+function nextLeaf(nodes,path){for(const n of nodes){if(hasCh(n)){const r=nextLeaf(n.ch,path.concat(n.t));if(r)return r}else if(!n.done)return{n,path}}return null}
+function goalLocal(){try{localStorage.setItem(GK,JSON.stringify(goals))}catch(e){}}
+async function putGoal(g){if(goalColl){await goalColl.set(g.id,strip(g));return}const o=clone(g),i=goals.findIndex(x=>x.id===g.id);if(i<0)goals.push(o);else goals[i]=o;goalLocal();render()}
+async function dropGoal(id){if(goalColl){await goalColl.del(id);return}goals=goals.filter(x=>x.id!==id);goalLocal();render()}
+async function mutGoal(id,fn){const g=goals.find(x=>x.id===id);if(!g)return;const old=clone(g),ng=clone(g),msg=fn(ng);if(msg===false)return;try{await putGoal(ng);if(typeof msg==='string')toast(msg,()=>putGoal(old))}catch(e){fail(e)}}
+function tickNode(gid,id){
+  mutGoal(gid,g=>{
+    const r=findNode(g.nodes,id);if(!r)return false;const n=r.n,now=Date.now();
+    if(hasCh(n)){const L=leaves(n),v=!L.every(x=>x.done);for(const x of L){x.done=v;x.doneAt=v?now:null}return `${n.t} · ${L.length}개를 ${v?'완료로 표시했어요':'완료 취소했어요'}`}
+    n.done=!n.done;n.doneAt=n.done?now:null;
+    const L=gLeaves(g);if(n.done&&L.every(x=>x.done))return `🎉 "${g.title}" 목표를 다 끝냈어요!`;
+    return null;
+  });
+}
+function goalsCol(kid){
+  const k=KIDS[kid],gs=goals.filter(g=>g.kid===kid).sort((a,b)=>(a.created||0)-(b.created||0));
+  let html=`<h2 class="sh" style="margin-top:0"><span>${esc(k.name)} 목표<small>${gs.length}</small></span><button class="link" type="button" data-act="newGoal" data-kid="${kid}">+ 목표 만들기</button></h2>`;
+  if(!gs.length)html+='<div class="card" style="margin-bottom:14px"><p class="empty">책 한 권 완독처럼 오래 걸리는 목표를 만들어요. 해야 할 일을 단계별로 나눠 하나씩 체크해요.</p></div>';
+  return html+gs.map(goalCard).join('');
+}
+function goalCard(g){
+  const L=gLeaves(g),d=L.filter(x=>x.done).length,rest=L.length-d,p=L.length?Math.round(d/L.length*100):0,ed=gEdit===g.id;
+  const meta=[];
+  if(g.due){const left=Math.round((parse(g.due)-parse(today()))/864e5);meta.push(left>0?`${md(g.due)}까지 · D-${left}`:left===0?`${md(g.due)} 목표일 오늘`:`${md(g.due)} 목표일 지남`);if(left>0&&rest>0)meta.push(left>=14?`일주일에 ${Math.ceil(rest*7/left)}개씩`:`하루 ${Math.ceil(rest/left)}개씩`)}
+  if(L.length)meta.push(`남은 것 ${rest}개`);
+  const gr=rate(L);if(gr!=null)meta.push(`정답률 ${gr}%`);
+  let h=`<section class="goal" style="${KIDS[g.kid].v}">`;
+  if(ed)h+=`<div class="gedit"><div><div class="lbl">누구 목표</div><div class="pick who">${Object.entries(KIDS).map(([id,k])=>`<button type="button" style="${k.v}" data-gkid="${id}" data-gid="${g.id}" aria-pressed="${id===g.kid}">${esc(k.name)}</button>`).join('')}</div></div><label>목표 이름<input id="gt-${g.id}" data-gtitle="${g.id}" value="${esc(g.title)}" maxlength="40"></label><label>목표일 (선택)<input type="date" id="gd-${g.id}" data-gdue="${g.id}" value="${esc(g.due||'')}"></label></div>`;
+  else h+=`<div class="ghd"><div><h3>${esc(g.title)}</h3>${meta.length?`<div class="gmeta">${meta.join(' · ')}</div>`:''}</div><div style="display:flex;align-items:center;gap:6px"><span class="gpct">${p}%<small>${d}/${L.length}</small></span><button type="button" class="link" data-act="editGoal" data-gid="${g.id}">편집</button></div></div>`;
+  if(L.length)h+=`<div class="gpb" role="img" aria-label="진행 ${p}%"><i style="width:${p}%"></i></div>`;
+  if(!ed&&L.length){
+    const roots=g.par?g.nodes.filter(hasCh):[];
+    const nx=(roots.length>1?roots.map(r=>nextLeaf(r.ch,[r.t])):[nextLeaf(g.nodes,[])]).filter(Boolean);
+    if(nx.length)h+=`<div class="gnext"><p>다음 할 일 · 이름을 누르면 점수를 기록해요</p>${nx.map(({n,path})=>`<div class="gnr"><button type="button" class="gck" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="false" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="gt" data-grec="${g.id}" data-n="${n.id}">${path.length?`<span class="gpath">${esc(path.join(' › '))}</span>`:''}${esc(n.t)}</button>${recBadge(n)}</div>`).join('')}</div>`;
+    else h+='<p class="gyay">🎉 다 끝냈어요!</p>';
+  }
+  if(g.nodes.length)h+=`<ul class="gtree">${g.nodes.map(n=>nodeHtml(g,n,ed)).join('')}</ul>`;
+  else if(!ed)h+='<p class="hint" style="margin:0">편집을 눌러 해야 할 일을 넣어 주세요.</p>';
+  if(!ed){
+    const rs=walk(g.nodes,[]).filter(x=>x.n.rec&&!hasCh(x.n)).sort((a,b)=>String(b.n.rec.date||'').localeCompare(String(a.n.rec.date||''))),rk=g.id+'/#rec',ro=gOpen.has(rk);
+    if(rs.length)h+=`<div class="grec"><button type="button" data-gtog="${esc(rk)}" aria-expanded="${ro}"><span>단원 기록 · 틀린 번호 모아 보기 <small class="gc">${rs.length}개</small></span><span class="gc">${ro?'접기':'보기'}</span></button>${ro?`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}</span>${r.wrong?`<span class="w">틀린 번호 ${esc(r.wrong)}</span>`:''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`:''}</div>`;
+  }
+  if(ed)h+=`<div class="gacts"><button type="button" class="btn" data-gadd="${g.id}" data-n="">+ 항목 추가</button><button type="button" class="btn danger" data-act="delGoal" data-gid="${g.id}" style="margin:0">목표 지우기</button><button type="button" class="btn main2" data-act="doneEdit">편집 끝</button></div>`;
+  return h+'</section>';
+}
+function nodeHtml(g,n,ed){
+  const has=hasCh(n),L=has?leaves(n):null,a=has?L.filter(x=>x.done).length:0,full=has?a===L.length:!!n.done,key=g.id+'/'+n.id,open=has&&gOpen.has(key);
+  let h=`<li class="gn${full?' done':''}"><div class="gnr">`;
+  h+=has?`<button type="button" class="gcar" data-gtog="${esc(key)}" aria-expanded="${open}" aria-label="${esc(n.t)} ${open?'접기':'펼치기'}">›</button>`:'<span class="gcar"></span>';
+  h+=`<button type="button" class="gck${has&&a&&!full?' part':''}" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="${full}" aria-label="${esc(n.t)} ${full?'완료 취소':'완료'}">${CHK}</button>`;
+  if(ed)h+=`<input class="gin" id="gi-${g.id}-${n.id}" data-gname="${g.id}" data-n="${n.id}" value="${esc(n.t)}" maxlength="40" aria-label="항목 이름"><button type="button" class="gmini" data-gup="${g.id}" data-n="${n.id}" aria-label="위로">↑</button><button type="button" class="gmini" data-gadd="${g.id}" data-n="${n.id}" aria-label="${esc(n.t)} 아래에 하위 항목 추가">+</button><button type="button" class="gmini del" data-gdel="${g.id}" data-n="${n.id}" aria-label="${esc(n.t)} 지우기">✕</button>`;
+  else{const pr=has?rate(L):null;h+=`<button type="button" class="gt" ${has?`data-gtog="${esc(key)}"`:`data-grec="${g.id}" data-n="${n.id}"`}>${esc(n.t)}${!has&&n.rec&&n.rec.wrong?`<small>틀린 번호 ${esc(n.rec.wrong)}</small>`:''}</button>${has?`${pr!=null?`<span class="gsc${pr<70?' low':''}">${pr}%</span>`:''}<span class="gc">${a}/${L.length}</span>`:recBadge(n)}`}
+  h+='</div>';
+  if(open)h+=`<ul>${n.ch.map(c=>nodeHtml(g,c,ed)).join('')}</ul>`;
+  return h+'</li>';
+}
+/* per-unit record: n.rec={total,correct,wrong,date,memo} */
+const recOk=r=>!!(r&&num(r.total)>0&&num(r.correct)!=null);
+const rate=list=>{let t=0,c=0;for(const x of list)if(recOk(x.rec)){t+=+x.rec.total;c+=+x.rec.correct}return t?Math.round(c/t*100):null};
+const recBadge=n=>{if(!recOk(n.rec))return '';const p=Math.round(n.rec.correct/n.rec.total*100);return `<span class="gsc${p<70?' low':''}">${p}%</span>`};
+function walk(nodes,path){return nodes.flatMap(n=>[{n,path}].concat(hasCh(n)?walk(n.ch,path.concat(n.t)):[]))}
+function wrongCount(s){let c=0;for(const t of String(s||'').split(/[,\s]+/).filter(Boolean)){const m=t.match(/^(\d+)[~-](\d+)$/);if(m){const a=+m[1],b=+m[2];c+=b>=a?b-a+1:1}else c++}return c}
+let rG=null,rN=null,rCorrectE=false;
+function rPaint(){const t=num($('rTotal').value),c=num($('rCorrect').value);$('rPct').textContent=t&&c!=null&&c<=t?Math.round(c/t*100)+'%':'–'}
+function openRec(gid,id){
+  const g=goals.find(x=>x.id===gid);if(!g)return;const w=walk(g.nodes,[]).find(x=>x.n.id===id);if(!w)return;
+  rG=gid;rN=id;const r=w.n.rec||{};rCorrectE=r.correct!=null&&r.wrong==null;
+  $('rTitle').textContent=w.n.t;$('rPath').textContent=w.path.join(' › ');
+  $('rTotal').value=r.total??'';$('rCorrect').value=r.correct??'';$('rWrong').value=r.wrong||'';$('rDate').value=r.date||today();$('rMemo').value=r.memo||'';
+  $('rDone').checked=w.n.rec?!!w.n.done:true;$('rDel').hidden=!w.n.rec;$('rErr').textContent='';
+  rPaint();$('rSheet').classList.add('open');setTimeout(()=>$('rTotal').focus(),30);
+}
+const closeRec=()=>$('rSheet').classList.remove('open');
+function rAuto(){if(rCorrectE)return;const t=num($('rTotal').value),w=$('rWrong').value.trim();if(t!=null&&w)$('rCorrect').value=Math.max(0,t-wrongCount(w));else if(t!=null&&!w&&$('rCorrect').value==='')return}
+$('rTotal').oninput=()=>{rAuto();rPaint()};
+$('rWrong').oninput=()=>{rAuto();rPaint()};
+$('rCorrect').oninput=()=>{rCorrectE=$('rCorrect').value!=='';rPaint()};
+$('rCancel').onclick=closeRec;
+$('rSheet').onclick=e=>{if(e.target===$('rSheet'))closeRec()};
+$('rDel').onclick=()=>{const gid=rG,id=rN;closeRec();mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r||!r.n.rec)return false;delete r.n.rec;return `${r.n.t} 기록을 지웠어요`})};
+$('rf').onsubmit=e=>{
+  e.preventDefault();
+  const t=num($('rTotal').value),c=num($('rCorrect').value),wr=$('rWrong').value.trim(),memo=$('rMemo').value.trim(),date=$('rDate').value,done=$('rDone').checked;
+  if(t!=null&&(t<1||!Number.isInteger(t))){$('rErr').textContent='문제 수는 1 이상의 정수로 넣어 주세요.';return}
+  if(c!=null&&(c<0||!Number.isInteger(c))){$('rErr').textContent='맞은 개수는 0 이상의 정수로 넣어 주세요.';return}
+  if(c!=null&&t==null){$('rErr').textContent='문제 수도 넣어 주세요.';return}
+  if(c!=null&&c>t){$('rErr').textContent='맞은 개수가 문제 수보다 많아요.';return}
+  const gid=rG,id=rN;closeRec();
+  mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r)return false;const n=r.n;
+    const rec={date:date||today()};if(t!=null)rec.total=t;if(c!=null)rec.correct=c;if(wr)rec.wrong=wr;if(memo)rec.memo=memo;
+    n.rec=rec;if(done!==!!n.done){n.done=done;n.doneAt=done?Date.now():null}
+    if(done&&gLeaves(g).every(x=>x.done))return `🎉 "${g.title}" 목표를 다 끝냈어요!`;
+    return null});
+};
+function goalClick(b){
+  if(b.dataset.grec){openRec(b.dataset.grec,b.dataset.n);return true}
+  if(b.dataset.gkid){const kid=b.dataset.gkid;if(who!=='all'&&who!==kid){who=kid;saveView()}mutGoal(b.dataset.gid,g=>{if(g.kid===kid)return false;g.kid=kid;return `${KIDS[kid].name} 목표로 옮겼어요`});render();return true}
+  if(b.dataset.gtog){const k=b.dataset.gtog;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);saveOpen();render();return true}
+  if(b.dataset.gtick){tickNode(b.dataset.gtick,b.dataset.n);return true}
+  if(b.dataset.gadd){const gid=b.dataset.gadd,pid=b.dataset.n,c={id:nid(),t:'새 항목',done:false};
+    gFocus='gi-'+gid+'-'+c.id;
+    mutGoal(gid,g=>{if(!pid){g.nodes.push(c);return null}const r=findNode(g.nodes,pid);if(!r)return false;r.n.ch=(r.n.ch||[]).concat(c);gOpen.add(gid+'/'+pid);saveOpen();return null});return true}
+  if(b.dataset.gdel){const gid=b.dataset.gdel,id=b.dataset.n;mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r)return false;r.list.splice(r.list.indexOf(r.n),1);return `"${r.n.t}"${hasCh(r.n)?` (하위 ${leaves(r.n).length}개 포함)`:''}을 지웠어요`});return true}
+  if(b.dataset.gup){const gid=b.dataset.gup,id=b.dataset.n;mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r)return false;const i=r.list.indexOf(r.n);if(i<1)return false;[r.list[i-1],r.list[i]]=[r.list[i],r.list[i-1]];return null});gFocus=null;return true}
+  return false;
+}
+
+/* goal sheet: build a tree from a template */
+let gKid='jg',gTplV='book',gOrdV='step',gUnitV={},gUnitE={},gBookKey='';
+/* 에이급 수학 단원 (2022 개정, 인터넷 서점 목차 기준. 1-1과 3-2는 교육과정 기준) */
+const AGRADE={'1-1':'소인수분해, 정수와 유리수, 문자의 사용과 식, 일차방정식, 좌표평면과 그래프','1-2':'기본 도형, 작도와 합동, 평면도형, 입체도형, 통계','2-1':'유리수와 순환소수, 식의 계산, 부등식, 연립방정식, 일차함수','2-2':'삼각형의 성질, 사각형의 성질, 도형의 닮음, 피타고라스 정리, 확률','3-1':'제곱근과 실수, 다항식의 곱셈과 인수분해, 이차방정식, 이차함수','3-2':'삼각비, 원의 성질, 통계'};
+const bookKey=b=>{const m=String(b).match(/([1-3])\s*[-–]\s*([12상하])/);return m?m[1]+'-'+({'상':'1','하':'2'}[m[2]]||m[2]):''};
+const presetUnits=b=>/에이급/.test($('gSeries').value)?(AGRADE[bookKey(b)]||''):'';
+const splitBooks=l=>l.split(/\s*(?:→|->|>|,|\/)\s*/).map(s=>s.trim()).filter(Boolean);
+/* a line is "이름: 2-1 → 3-1" or just "2-1 → 3-1" */
+const gLinesV=()=>$('gTracks').value.split('\n').map(l=>{const m=l.match(/^\s*([^:：]+?)\s*[:：]\s*(.*)$/);return m?{label:m[1],books:splitBooks(m[2])}:{label:'',books:splitBooks(l)}}).filter(x=>x.books.length);
+const gTracksV=()=>gLinesV().map(x=>x.books);
+let gLinesM='seq';
+function gBooks(){const s=[];for(const t of gTracksV())for(const b of t)if(!s.includes(b))s.push(b);return s}
+function gBuild(){
+  const mk=(t,ch)=>ch&&ch.length?{id:nid(),t,done:false,ch}:{id:nid(),t,done:false};
+  if(gTplV==='word'){
+    const u=$('gUnitName').value.trim()||'Day',a=num($('gFrom').value)??1,z=num($('gTo').value);
+    if(z==null||z<a||!Number.isInteger(a)||!Number.isInteger(z))return{err:'시작과 끝 번호를 넣어 주세요.'};
+    if(z-a+1>400)return{err:'한 번에 400개까지 만들 수 있어요.'};
+    const all=[];for(let i=a;i<=z;i++)all.push(mk(`${u} ${i}`));
+    if(!$('gGroup').checked||all.length<=15)return{nodes:all,par:false};
+    const gr=[];for(let i=0;i<all.length;i+=10){const c=all.slice(i,i+10),x=a+i;gr.push(mk(`${u} ${x}–${x+c.length-1}`,c))}
+    return{nodes:gr,par:false};
+  }
+  if(gTplV==='book'){
+    const tracks=gTracksV(),steps=$('gSteps').value.split(/[,·\/]/).map(s=>s.trim()).filter(Boolean),ser=$('gSeries').value.trim();
+    if(!tracks.length)return{err:'트랙을 한 줄 이상 넣어 주세요. 예: 2-1 → 3-1'};
+    const nm=b=>ser?`${ser} ${b}`:b,units=b=>{const v=String(gUnitV[b]??'').trim();if(/^\d+$/.test(v))return Array.from({length:Math.min(+v,60)},(_,i)=>mk(`${i+1}단원`));return v.split(/\s*[,\n]\s*/).filter(Boolean).slice(0,60).map((s,i)=>mk(`${i+1}. ${s}`))};
+    const trk=books=>gOrdV==='book'||!steps.length?books.map(b=>mk(nm(b),steps.length?steps.map(s=>mk(s,units(b))):units(b))):steps.map(s=>mk(s,books.map(b=>mk(nm(b),units(b)))));
+    if(tracks.length===1)return{nodes:trk(tracks[0]),par:false};
+    return{nodes:gLinesV().map(x=>mk(x.label?`${x.label} (${x.books.join(' → ')})`:x.books.join(' → '),trk(x.books))),par:gLinesM==='par'};
+  }
+  return{nodes:[],par:false};
+}
+function gPaint(){
+  $('gWho').innerHTML=Object.entries(KIDS).map(([id,k])=>`<button type="button" style="${k.v}" data-kid="${id}" aria-pressed="${id===gKid}">${k.name}</button>`).join('');
+  for(const b of $('gTpl').children)b.setAttribute('aria-pressed',b.dataset.tpl===gTplV);
+  for(const b of $('gOrder').children)b.setAttribute('aria-pressed',b.dataset.ord===gOrdV);
+  for(const b of $('gLines').children)b.setAttribute('aria-pressed',b.dataset.lines===gLinesM);
+  const ln=gLinesV();$('gLinesWrap').hidden=ln.length<2;
+  if(ln.length>1){const nm=x=>x.label||x.books.join(' → ');$('gLinesHint').textContent=gLinesM==='seq'?`${ln.map(nm).join(' 다 끝나면 → ')} 순서로 풀어요.`:`${ln.map(nm).join(', ')} 동시에 풀어요. 다음 할 일이 줄마다 하나씩 떠요.`}
+  $('gBookBox').hidden=gTplV!=='book';$('gWordBox').hidden=gTplV!=='word';
+  $('gTitle').placeholder=gTplV==='book'?'예: 에이급 수학 완독':gTplV==='word'?'예: 단어책 한 권 완독':'예: 방학 동안 책 10권 읽기';
+  const st=$('gSteps').value.split(/[,·\/]/).map(s=>s.trim()).filter(Boolean),t1=gTracksV()[0]||['2-1','3-1'];
+  $('gOrdHint').textContent=st.length>1?(gOrdV==='step'?`예: ${t1.map(b=>b+' '+st[0]).join(', ')}까지 다 풀고 나서 ${st[1]} 단계로 넘어가요.`:`예: ${t1[0]}에서 ${st.join(' → ')}까지 끝내고 다음 책으로 넘어가요.`):'';
+  const bs=gBooks(),ag=/에이급/.test($('gSeries').value),key=bs.join('|')+(ag?'#A':'');
+  for(const b of bs)if(!gUnitE[b])gUnitV[b]=presetUnits(b);
+  $('gUnitHint').textContent=ag&&bs.some(b=>AGRADE[bookKey(b)])?'에이급 수학 단원을 인터넷 서점 목차대로 넣어 두었어요. 책과 다르면 고쳐 주세요.':'';
+  if(key!==gBookKey){gBookKey=key;$('gUnits').innerHTML=bs.length?bs.map((b,i)=>`<label>${esc(b)}<input id="gu-${i}" data-ub="${esc(b)}" value="${esc(gUnitV[b]??'')}" maxlength="300" placeholder="예: 5 또는 기본 도형, 작도와 합동"></label>`).join(''):'<p class="hint" style="margin:0">트랙을 넣으면 책이 여기에 나와요.</p>'}
+  gPrev();
+}
+function gPrev(){const r=gBuild();$('gPrev').textContent=r.err||!r.nodes.length?(gTplV==='custom'?'만든 다음 편집에서 해야 할 일을 넣어요.':''):`체크할 항목 ${r.nodes.flatMap(leaves).length}개가 만들어져요. 이름과 순서는 만든 뒤에 편집에서 바꿀 수 있어요.`}
+function openGoal(kid){
+  gKid=kid||(who==='all'?'jg':who);gTplV='book';gOrdV='step';gLinesM='seq';gUnitV={};gUnitE={};gBookKey='-';
+  for(const id of['gTitle','gSeries','gTracks','gWBook','gTo','gDue'])$(id).value='';
+  $('gSteps').value='B스텝, A스텝';$('gUnitName').value='Day';$('gFrom').value='1';$('gGroup').checked=true;$('gErr').textContent='';
+  if(S(gKid).book)$('gWBook').value=S(gKid).book;
+  gPaint();$('gSheet').classList.add('open');setTimeout(()=>$('gTitle').focus(),30);
+}
+const closeGoal=()=>$('gSheet').classList.remove('open');
+$('gWho').onclick=e=>{const b=e.target.closest('[data-kid]');if(b){gKid=b.dataset.kid;if(!$('gWBook').value&&S(gKid).book)$('gWBook').value=S(gKid).book;gPaint()}};
+$('gTpl').onclick=e=>{const b=e.target.closest('[data-tpl]');if(b){gTplV=b.dataset.tpl;$('gErr').textContent='';gPaint()}};
+$('gOrder').onclick=e=>{const b=e.target.closest('[data-ord]');if(b){gOrdV=b.dataset.ord;gPaint()}};
+$('gLines').onclick=e=>{const b=e.target.closest('[data-lines]');if(b){gLinesM=b.dataset.lines;gPaint()}};
+$('gf').addEventListener('input',e=>{if(e.target.dataset.ub!=null){gUnitV[e.target.dataset.ub]=e.target.value;gUnitE[e.target.dataset.ub]=true;gPrev()}else gPaint()});
+$('gCancel').onclick=closeGoal;
+$('gSheet').onclick=e=>{if(e.target===$('gSheet'))closeGoal()};
+$('gf').onsubmit=async e=>{
+  e.preventDefault();
+  const r=gBuild();if(r.err){$('gErr').textContent=r.err;return}
+  const def=gTplV==='book'?`${$('gSeries').value.trim()||'문제집'} 완독`:gTplV==='word'?`${$('gWBook').value.trim()||'단어책'} 완독`:'';
+  const title=$('gTitle').value.trim()||def;if(!title){$('gErr').textContent='목표 이름을 넣어 주세요.';return}
+  const g={id:newId(),kid:gKid,title,due:$('gDue').value||'',par:r.par,nodes:r.nodes,created:Date.now()};
+  if(r.par||r.nodes.length<=6)for(const n of r.nodes)if(hasCh(n))gOpen.add(g.id+'/'+n.id);
+  saveOpen();if(!r.nodes.length)gEdit=g.id;
+  $('gSave').disabled=true;
+  try{await putGoal(g);closeGoal();if(tab!=='goals')go('goals');if(who!=='all'&&who!==gKid){who=gKid;saveView();render()}}catch(err){fail(err)}finally{$('gSave').disabled=false}
+};
+
 /* ---------- 학원 설정 tab ---------- */
 let draft=null,dirty=false;
 function initDraft(){draft={sched:clone(sched),sets:{jg:S('jg'),js:S('js')}};dirty=false}
@@ -599,9 +891,13 @@ function render(soft){
   if(tab==='home')html=`<div class="cols">${kids.map(kid=>`<div class="col" style="${KIDS[kid].v}">${homeCol(kid)}</div>`).join('')}</div>`;
   if(tab==='words')html=`<div class="cols">${kids.map(kid=>`<div class="col" style="${KIDS[kid].v}">${wordsCol(kid)}</div>`).join('')}</div>`;
   if(tab==='week')html=weekView();
+  if(tab==='goals')html=`<div class="cols">${kids.map(kid=>`<div class="col" style="${KIDS[kid].v}">${goalsCol(kid)}</div>`).join('')}</div>`;
   if(tab==='setup')html=setupView();
+  const ae=document.activeElement,fid=ae&&ae.id&&$('view').contains(ae)?ae.id:null,fval=fid&&ae.tagName==='INPUT'?ae.value:null;
   if(!(soft&&tab==='setup'&&dirty))$('view').innerHTML=html;
-  $('addBtn').hidden=tab==='setup';$('addTxt').textContent=tab==='words'?'테스트 추가':'추가';
+  if(gFocus&&$(gFocus)){const x=$(gFocus);gFocus=null;x.focus();x.select()}
+  else if(fid){const x=$(fid);if(x&&x!==document.activeElement){if(fval!=null)x.value=fval;x.focus()}}
+  $('addBtn').hidden=tab==='setup';$('addTxt').textContent=tab==='words'?'테스트 추가':tab==='goals'?'목표 추가':'추가';
   $('sample').innerHTML=tab==='home'&&items.some(h=>h.sample)?`<div class="banner"><span>지금 보이는 것 중 일부는 예시예요.</span><button class="btn" type="button" data-act="clearSamples">예시 지우기</button></div>`:'';
   const subs=[...new Set([...sched.jg,...sched.js].map(s=>s.sub).concat(items.filter(h=>!isTask(h)).map(h=>h.sub)).filter(Boolean))];
   $('subList').innerHTML=subs.map(s=>`<option value="${esc(s)}">`).join('');
@@ -704,7 +1000,7 @@ $('wf').onsubmit=async e=>{
     closeWord();
   }catch(err){fail(err)}finally{$('wSave').disabled=false}
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();closeWord()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();closeWord();$('gSheet').classList.remove('open');$('rSheet').classList.remove('open')}});
 
 /* ---------- actions ---------- */
 let undo=null,tmr=0;
@@ -714,6 +1010,7 @@ $('view').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.addday){openForm(null,{due:b.dataset.addday});return}
   if(b.dataset.skip){await toggleSkip(b.dataset.skip,b.dataset.label);return}
+  if(goalClick(b))return;
   if(b.dataset.wk!=null){wk=b.dataset.wk==='0'?monday(new Date()):add(wk,+b.dataset.wk);render();return}
   if(b.dataset.skid){const s=draft.sched[b.dataset.skid][+b.dataset.i],d=+b.dataset.wd;s.days=s.days.includes(d)?s.days.filter(x=>x!==d):s.days.concat(d);dirty=true;render();return}
   if(b.dataset.wdk){const st=draft.sets[b.dataset.wdk],d=+b.dataset.wd;st.wdays=(st.wdays||[]).includes(d)?st.wdays.filter(x=>x!==d):(st.wdays||[]).concat(d);dirty=true;render();return}
@@ -725,6 +1022,10 @@ $('view').addEventListener('click',async e=>{
     if(act==='edit'&&h)openForm(h);
     if(act==='word'&&h)openWord(h);
     if(act==='newWord')openWord(null,b.dataset.kid);
+    if(act==='newGoal')openGoal(b.dataset.kid);
+    if(act==='editGoal'){gEdit=b.dataset.gid;render()}
+    if(act==='doneEdit'){gEdit=null;render()}
+    if(act==='delGoal'){const g=goals.find(x=>x.id===b.dataset.gid);if(g&&confirm(`'${g.title}' 목표를 지울까요?`)){gEdit=null;await dropGoal(g.id);toast(`'${g.title}' 목표를 지웠어요`,()=>putGoal(g))}}
     if(act==='quick')openForm(null,{kid:b.dataset.kid,sub:b.dataset.sub});
     if(act==='toggleDone'){showDone[b.dataset.kid]=!showDone[b.dataset.kid];render()}
     if(act==='setupReset'){initDraft();render()}
@@ -733,6 +1034,12 @@ $('view').addEventListener('click',async e=>{
     if(act==='import')$('impFile').click();
     if(act==='logout'&&auth){await fb.A.signOut(auth)}
   }catch(err){fail(err)}
+});
+$('view').addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.gname){const v=t.value.trim();if(v)mutGoal(d.gname,g=>{const r=findNode(g.nodes,d.n);if(!r||r.n.t===v)return false;r.n.t=v;return null})}
+  if(d.gtitle){const v=t.value.trim();if(v)mutGoal(d.gtitle,g=>{if(g.title===v)return false;g.title=v;return null})}
+  if(d.gdue)mutGoal(d.gdue,g=>{if((g.due||'')===t.value)return false;g.due=t.value;return null});
 });
 $('view').addEventListener('input',e=>{
   const t=e.target;if(!draft)return;
@@ -762,14 +1069,15 @@ $('sample').addEventListener('click',async e=>{
 });
 $('who').onclick=e=>{const b=e.target.closest('[data-v]');if(b){who=b.dataset.v;saveView();render()}};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)};
-$('addBtn').onclick=()=>{if(tab==='words')openWord(null);else openForm(null)};
+$('addBtn').onclick=()=>{if(tab==='words')openWord(null);else if(tab==='goals')openGoal();else openForm(null)};
+$('homeAll').onclick=()=>{who='all';saveView();if(tab==='home')render();else go('home')};
 
 /* ---------- boot ---------- */
 {const h=location.hash.slice(1);if(TABS.includes(h))tab=h}
 render();
 /* ---------- backup ---------- */
 function exportBackup(){
-  const data={app:'chagok',version:1,exported:new Date().toISOString(),hw:items.filter(h=>!h.sample),schedule:sched,settings:sets,skips};
+  const data={app:'chagok',version:1,exported:new Date().toISOString(),hw:items.filter(h=>!h.sample),schedule:sched,settings:sets,skips,goals};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
   a.download=`차곡차곡-백업-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
@@ -785,7 +1093,8 @@ $('impFile').onchange=async()=>{
     if(s||t){if(schedDoc){if(s)await schedDoc.set(s);if(t)await setDoc.set(t)}else{try{if(s)localStorage.setItem(SKEY,JSON.stringify(s));if(t)localStorage.setItem(TKEY,JSON.stringify(t))}catch(x){}}
       if(s)sched=clone(s);if(t)sets=clone(t);initDraft();render()}
     if(d.skips&&typeof d.skips==='object'&&!Array.isArray(d.skips)){const v={...skips,...d.skips};if(skipDoc)await skipDoc.set(v);else{skips=v;try{localStorage.setItem(SKIPK,JSON.stringify(v))}catch(x){}render()}}
-    toast(`${hw.length}개를 가져왔어요`,null);
+    const gl=Array.isArray(d.goals)?d.goals.filter(okGoal):[];for(const g of gl)await putGoal(g);
+    toast(`${hw.length}개${gl.length?` · 목표 ${gl.length}개`:''}를 가져왔어요`,null);
   }catch(err){fail(err)}
 };
 
@@ -803,7 +1112,7 @@ $('lf').onsubmit=async e=>{
   catch(err){console.error(err);const c=err&&err.code||'';$('lErr').textContent=c.includes('too-many')?'여러 번 틀려서 잠시 막혔어요. 몇 분 뒤 다시 해 주세요.':c.includes('network')?'인터넷 연결을 확인해 주세요.':c.includes('operation-not-allowed')||c.includes('configuration')?'Firebase에서 이메일/비밀번호 로그인이 꺼져 있어요.':'PIN이 맞지 않아요.'}
   finally{$('lGo').disabled=false}
 };
-function stopData(){for(const u of unsubs)u();unsubs=[];coll=schedDoc=setDoc=skipDoc=null;items=[];skips={};sched=clone(SCHED0);sets=clone(SET0);draft=null;dirty=false}
+function stopData(){for(const u of unsubs)u();unsubs=[];coll=schedDoc=setDoc=skipDoc=goalColl=null;items=[];skips={};goals=[];gEdit=null;sched=clone(SCHED0);sets=clone(SET0);draft=null;dirty=false}
 function startData(){
   const F=fb.F,fs=fb.fs;
   const docRef=p=>F.doc(fs,...p.split('/'));
@@ -812,6 +1121,8 @@ function startData(){
   schedDoc=wrapDoc('cfg/schedule');setDoc=wrapDoc('cfg/settings');
   unsubs.push(schedDoc.onSnapshot(s=>{const v=s.exists?s.data():null;if(okSched(v)){sched=clone(v);if(!dirty)draft=null;render(true)}},e=>console.error(e)));
   unsubs.push(setDoc.onSnapshot(s=>{const v=s.exists?s.data():null;if(okSet(v)){sets=clone(v);if(!dirty)draft=null;render(true)}},e=>console.error(e)));
+  goalColl={set:(id,o)=>F.setDoc(docRef('cfg/goal-'+id),o),del:id=>F.deleteDoc(docRef('cfg/goal-'+id))};
+  unsubs.push(F.onSnapshot(F.collection(fs,'cfg'),snap=>{goals=snap.docs.filter(d=>d.id.startsWith('goal-')).map(d=>({...d.data(),id:d.id.slice(5)})).filter(okGoal);render(true)},e=>console.error(e)));
   skipDoc=wrapDoc('cfg/skips');
   unsubs.push(skipDoc.onSnapshot(s=>{const v=s.exists?s.data():null;skips=v&&typeof v==='object'?v:{};render(true)},e=>console.error(e)));
   const timer=setTimeout(()=>status('숙제장을 아직 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',true),10000);
@@ -823,7 +1134,7 @@ function startData(){
 }
 async function boot(){
   const fbc=CFG.firebase;
-  if(!fbc||!fbc.apiKey||!CFG.accounts){try{const s=JSON.parse(localStorage.getItem(SKEY));if(okSched(s))sched=s;const t=JSON.parse(localStorage.getItem(TKEY));if(okSet(t))sets=t;const k=JSON.parse(localStorage.getItem(SKIPK));if(k&&typeof k==='object')skips=k}catch(x){}if(tab==='setup')initDraft();localLoad();status('config.js에 Firebase 설정이 없어서 이 브라우저에만 저장하고 있어요.');return}
+  if(!fbc||!fbc.apiKey||!CFG.accounts){try{const s=JSON.parse(localStorage.getItem(SKEY));if(okSched(s))sched=s;const t=JSON.parse(localStorage.getItem(TKEY));if(okSet(t))sets=t;const k=JSON.parse(localStorage.getItem(SKIPK));if(k&&typeof k==='object')skips=k;const gl=JSON.parse(localStorage.getItem(GK));if(Array.isArray(gl))goals=gl.filter(okGoal)}catch(x){}if(tab==='setup')initDraft();localLoad();status('config.js에 Firebase 설정이 없어서 이 브라우저에만 저장하고 있어요.');return}
   const base='https://www.gstatic.com/firebasejs/10.12.2/';
   try{
     const [App,A,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
