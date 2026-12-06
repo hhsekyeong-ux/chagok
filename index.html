@@ -36,7 +36,7 @@ h1{margin:0;font-size:32px;font-weight:800;line-height:1.15;letter-spacing:-.03e
 .seg{display:inline-flex;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:12px;padding:3px;gap:2px}
 .seg button{min-height:38px;padding:0 16px;border:0;border-radius:9px;background:none;font-weight:700;font-size:15px;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.tabs{max-width:640px;margin:0 auto 18px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--card);border-radius:16px;padding:4px}
+.tabs{max-width:640px;margin:0 auto 18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--card);border-radius:16px;padding:4px}
 .tabs button{min-height:48px;border:0;background:none;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:15px;color:var(--soft)}
 .tabs svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tabs button[aria-current=page]{background:var(--ink);color:var(--bg)}
@@ -326,6 +326,24 @@ span.gcar{visibility:hidden}
 .grl .w{grid-column:1/-1;font-size:13px;color:var(--red);font-weight:600}
 .grl .m{grid-column:1/-1;font-size:13px;color:var(--soft)}
 .grl .d{font-size:12px;color:var(--soft);font-weight:600}
+.gdue{font-size:12px;font-weight:700;color:var(--soft);background:var(--fill);border-radius:6px;padding:1px 6px;white-space:nowrap;text-decoration:none;display:inline-block}
+.gdue.late{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.gnd{display:flex;align-items:center;gap:8px;margin:0 0 6px 62px;font-size:13px;font-weight:700;color:var(--soft)}
+.gnd input{min-height:36px;max-width:170px;font-size:14px;padding:0 8px}
+.gwb{display:flex;align-items:center;justify-content:space-between;gap:10px;background:color-mix(in srgb,var(--c) 10%,var(--card));border-radius:14px;padding:12px}
+.gwb b{display:block;font-size:15px}
+.gwb .btn{min-height:40px;flex:none}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.qlist li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--fill);border-radius:14px;padding:10px 12px}
+.qw{min-width:0;display:grid;gap:2px}
+.qw b{font-size:18px;overflow-wrap:anywhere}
+.qw small{font-size:12px;color:var(--soft);font-weight:600}
+.qm{border:0;background:none;padding:0;text-align:left;font-size:14px;color:var(--ink);font-weight:600}
+.qm.hid{color:var(--soft);text-decoration:underline dotted}
+.qa{display:flex;gap:6px;flex:none}
+.qa button{min-height:40px;min-width:52px;border-radius:10px;border:0;background:var(--card);font-weight:800;color:var(--soft)}
+.qa button[data-v="1"][aria-pressed=true]{background:var(--c);color:var(--on,#fff)}
+.qa button[data-v="0"][aria-pressed=true]{background:var(--red);color:#fff}
 .gacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .gacts .btn{min-height:40px}
 .gunits{display:grid;gap:10px}
@@ -341,7 +359,6 @@ span.gcar{visibility:hidden}
   </header>
   <nav class="tabs" id="tabs" aria-label="메뉴">
     <button type="button" data-tab="home"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>숙제</button>
-    <button type="button" data-tab="words"><svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 2h12v-4M9 8h6M9 12h4"/></svg>단어 테스트</button>
     <button type="button" data-tab="week"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>주간 일정</button>
     <button type="button" data-tab="goals"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg>목표</button>
     <button type="button" data-tab="setup"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>학원 설정</button>
@@ -380,33 +397,6 @@ span.gcar{visibility:hidden}
   </form>
 </div>
 
-<div class="sheet" id="wSheet">
-  <form class="panel" id="wf" novalidate>
-    <h2 id="wTitle">단어 테스트 기록</h2>
-    <div><div class="lbl">누구</div><div class="pick who" id="wWho"></div></div>
-    <p class="hint" id="wBook" style="margin:-6px 0 0"></p>
-    <div class="row2">
-      <label>날짜<input id="wDue" type="date"></label>
-      <label>범위<input id="wRange" maxlength="40" placeholder="예: Day 3, unit 04"></label>
-    </div>
-    <div class="row3">
-      <label>출제 단어 수<input id="wTotal" class="big" type="number" inputmode="numeric" min="1" max="500" placeholder="30"></label>
-      <label>맞은 개수<input id="wCorrect" class="big" type="number" inputmode="numeric" min="0" max="500" placeholder="-"></label>
-      <div style="display:grid;gap:8px"><span class="lbl" style="margin:0">점수</span><div class="pct" id="wPct">–</div></div>
-    </div>
-    <label>엄마 메모<textarea id="wNote" maxlength="300" placeholder="예: 철자 헷갈림 — receive, separate 다시 보기"></textarea></label>
-    <label class="ck"><input id="wDone" type="checkbox">테스트 봤어요</label>
-    <div class="rep" id="wRepWrap">
-      <label class="ck"><input id="wRep" type="checkbox">요일마다 반복해서 넣기</label>
-      <div id="wRepBox" hidden style="display:grid;gap:12px">
-        <div class="pick days" id="wDays"></div>
-        <select id="wWeeks" aria-label="반복 기간"><option value="1">이번 주만</option><option value="2">2주 동안</option><option value="4" selected>4주 동안</option></select>
-      </div>
-    </div>
-    <p class="err" id="wErr"></p>
-    <div class="acts"><button type="button" class="btn danger" id="wDel" hidden>삭제</button><button type="button" class="btn" id="wCancel">취소</button><button type="submit" class="btn main2" id="wSave">저장</button></div>
-  </form>
-</div>
 <div class="sheet" id="gSheet">
   <form class="panel" id="gf" novalidate>
     <h2>목표 만들기</h2>
@@ -437,16 +427,26 @@ span.gcar{visibility:hidden}
   <form class="panel" id="rf" novalidate>
     <div><h2 id="rTitle" style="margin:0">단원 기록</h2><p class="hint" id="rPath" style="margin:4px 0 0"></p></div>
     <div class="row3">
-      <label>문제 수<input id="rTotal" class="big" type="number" inputmode="numeric" min="1" max="999" placeholder="40"></label>
+      <label><span id="rTotalL">문제 수</span><input id="rTotal" class="big" type="number" inputmode="numeric" min="1" max="999" placeholder="40"></label>
       <label>맞은 개수<input id="rCorrect" class="big" type="number" inputmode="numeric" min="0" max="999" placeholder="-"></label>
       <div style="display:grid;gap:8px"><span class="lbl" style="margin:0">정답률</span><div class="pct" id="rPct">–</div></div>
     </div>
-    <label>틀린 문제 번호<input id="rWrong" maxlength="300" placeholder="예: 3, 7, 12~15" inputmode="text"></label>
-    <p class="hint" id="rHint" style="margin:-8px 0 0">틀린 번호를 넣으면 맞은 개수를 알아서 계산해요.</p>
-    <div class="row2"><label>푼 날짜<input id="rDate" type="date"></label><label>메모 (선택)<input id="rMemo" maxlength="80" placeholder="예: 서술형 약함"></label></div>
-    <label class="ck"><input id="rDone" type="checkbox">이 단원 끝냈어요</label>
+    <label><span id="rWrongL">틀린 문제 번호</span><textarea id="rWrong" maxlength="3000" rows="2" style="min-height:60px"></textarea></label>
+    <p class="hint" id="rHint" style="margin:-8px 0 0"></p>
+    <div class="row2"><label>할 날짜 (계획)<input id="rDue" type="date"></label><label>푼 날짜<input id="rDate" type="date"></label></div>
+    <label>메모 (선택)<input id="rMemo" maxlength="80" placeholder="예: 서술형 약함"></label>
+    <label class="ck"><input id="rDone" type="checkbox"><span id="rDoneL">이 단원 끝냈어요</span></label>
     <p class="err" id="rErr"></p>
     <div class="acts"><button type="button" class="btn danger" id="rDel" hidden>기록 지우기</button><button type="button" class="btn" id="rCancel">취소</button><button type="submit" class="btn main2" id="rSave">저장</button></div>
+  </form>
+</div>
+<div class="sheet" id="qSheet">
+  <form class="panel" id="qf" novalidate>
+    <div><h2 style="margin:0">오답 누적 테스트</h2><p class="hint" id="qSub" style="margin:4px 0 0"></p></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap"><label class="ck"><input type="checkbox" id="qHide" checked>뜻 가리기</label><label class="ck"><input type="checkbox" id="qAll">외운 단어도 넣기</label></div>
+    <ul class="qlist" id="qList"></ul>
+    <p class="hint" id="qSum" style="margin:0"></p>
+    <div class="acts"><button type="button" class="btn" id="qCancel">닫기</button><button type="submit" class="btn main2" id="qSave">결과 저장</button></div>
   </form>
 </div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo">되돌리기</button></div>
@@ -473,7 +473,7 @@ const WD=['일','월','화','수','목','금','토'],WORDER=[1,2,3,4,5,6,0];
 /* schedules and settings live in the database, never in this public file */
 const SCHED0={jg:[],js:[]};
 const SET0={jg:{grade:'',book:'',count:'',wdays:[1,3,5]},js:{grade:'',book:'',count:'',wdays:[1,3,5]}};
-const TABS=['home','words','week','goals','setup'];
+const TABS=['home','week','goals','setup'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -519,7 +519,10 @@ const ks=()=>who==='all'?['jg','js']:[who];
 /* ---------- storage: shared db, or this browser only ---------- */
 const LK='hw-local',SKEY='hw-sched',TKEY='hw-sets';
 let me=null,auth=null,fb=null,unsubs=[];
-function localLoad(){let a=null;try{a=JSON.parse(localStorage.getItem(LK))}catch(e){}if(!Array.isArray(a))a=samples();items=a;render()}
+/* the old 단어 테스트 menu is gone: its records are kept out of view until deleted from 학원 설정 */
+let oldWords=[];
+const splitWords=a=>{oldWords=a.filter(h=>h.kind==='word');return a.filter(h=>h.kind!=='word')};
+function localLoad(){let a=null;try{a=JSON.parse(localStorage.getItem(LK))}catch(e){}if(!Array.isArray(a))a=samples();items=splitWords(a);render()}
 function localSave(){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){}}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 async function put(id,obj){
@@ -535,13 +538,8 @@ function samples(){
   return [
     {id:'s1',kid:'jg',sub:'공통수학1',text:'교재 3단원 연습문제',due:n('jg','공통수학1'),done:false,memo:'틀린 문제 별표',sample:s},
     {id:'s2',kid:'jg',sub:'공통수학1',text:'오답노트 정리',due:d(-1),done:false,sample:s},
-    {id:'s3',kid:'jg',kind:'word',sub:'',text:'unit 01',due:d(-5),done:true,total:30,correct:24,note:'접두사 단어 약함',sample:s},
-    {id:'s4',kid:'jg',kind:'word',sub:'',text:'unit 02',due:d(-3),done:true,total:30,correct:27,sample:s},
-    {id:'s9',kid:'jg',kind:'word',sub:'',text:'unit 03',due:d(0),done:false,total:30,sample:s},
     {id:'s5',kid:'js',sub:'조합',text:'경우의 수 프린트 2장',due:n('js','조합'),done:false,sample:s},
     {id:'s6',kid:'js',sub:'공통수학1',text:'다항식의 연산 30~35쪽',due:n('js','공통수학1'),done:false,sample:s},
-    {id:'s7',kid:'js',kind:'word',sub:'',text:'Day 1',due:d(-2),done:true,total:40,correct:35,note:'뜻은 아는데 철자 실수 많음',sample:s},
-    {id:'s8',kid:'js',kind:'word',sub:'',text:'Day 2',due:d(0),done:false,total:40,sample:s}
   ];
 }
 
@@ -572,7 +570,7 @@ function hero(kid){
   const cl=attends(kid,d);
   return `<section class="hero" style="--h:${k.h};--hi:${k.hi}">
     <div class="hk"><b>${k.name}</b><span>${esc(S(kid).grade)}</span></div>
-    <div class="stats"><div><b>${hw}</b><span>오늘까지 숙제${late?`<em class="late">밀림 ${late}</em>`:''}</span></div><div><b>${tk}</b><span>오늘 할 일·테스트</span></div></div>
+    <div class="stats"><div><b>${hw}</b><span>오늘까지 숙제${late?`<em class="late">밀림 ${late}</em>`:''}</span></div><div><b>${tk}</b><span>오늘 할 일</span></div></div>
     <div class="prog" role="img" aria-label="오늘 진행 ${p}%"><i style="width:${p}%"></i></div>
     <p class="pl">${due.length?(dn===due.length?`오늘 ${due.length}개 모두 끝!`:`오늘 할 것 ${due.length}개 중 ${dn}개 완료`):'오늘 마감인 건 없어요'}</p>
     ${cl.length?`<div class="qs"><span>${lab}</span>${cl.map(s=>`<button type="button" class="qc" data-act="quick" data-kid="${kid}" data-sub="${esc(s.sub)}">${s.start?`<small>${esc(s.start)}</small>`:''}${esc(s.sub)} 숙제 +</button>`).join('')}</div>`:''}
@@ -592,38 +590,6 @@ function homeCol(kid){
   return html;
 }
 
-/* ---------- 단어 테스트 tab ---------- */
-function wordsCol(kid){
-  const k=KIDS[kid],st=S(kid),t=today(),now=new Date(),mk=ymd(now).slice(0,7);
-  const ws=items.filter(h=>h.kid===kid&&isWord(h));
-  const month=ws.filter(h=>h.due.slice(0,7)===mk),mDone=month.filter(h=>h.done).length;
-  const scored=ws.filter(h=>h.done&&pctOf(h)!=null).sort((a,b)=>a.due.localeCompare(b.due));
-  const mScored=scored.filter(h=>h.due.slice(0,7)===mk);
-  const avg=mScored.length?Math.round(mScored.reduce((s,h)=>s+pctOf(h),0)/mScored.length):null;
-  const last=scored[scored.length-1];
-  const words=mScored.reduce((s,h)=>s+(num(h.correct)||0),0);
-  let html=`<section class="hero" style="--h:${k.h};--hi:${k.hi}">
-    <div class="hk"><b>${k.name}</b><span>단어 테스트</span></div>
-    <div class="wbook">${st.book?esc(st.book):'학원 설정에서 단어책을 넣어 주세요'}</div>
-    <div class="stats"><div><b>${avg!=null?avg:'–'}<small>${avg!=null?'점':''}</small></b><span>${now.getMonth()+1}월 평균</span></div><div><b>${mDone}<small>/${month.length}</small></b><span>${now.getMonth()+1}월 응시</span></div><div><b>${words}</b><span>맞힌 단어</span></div></div>
-    <p class="pl">${last?`최근 ${md(last.due)} ${esc(last.text||'')} · ${num(last.correct)}/${num(last.total)} (${pctOf(last)}점)`:'점수를 기록하면 여기에 추이가 나와요'}</p>
-  </section>`;
-  const bars=scored.slice(-10);
-  html+=`<h2 class="sh"><span>점수 추이<small>최근 ${bars.length}회</small></span></h2><div class="card">`;
-  html+=bars.length?`<div class="bars">${bars.map(h=>{const p=pctOf(h);return `<div class="bar${p<70?' low':''}" title="${esc(h.text||'')}"><b>${p}</b><i style="height:${Math.max(p,3)}%"></i><span>${parse(h.due).getMonth()+1}/${parse(h.due).getDate()}</span></div>`}).join('')}</div>`:'<p class="empty">테스트를 보고 맞은 개수를 기록하면 막대가 쌓여요.</p>';
-  html+='</div>';
-  const next=ws.filter(h=>!h.done).sort(order);
-  const due=next.filter(h=>h.due<=t),later=next.filter(h=>h.due>t);
-  html+=`<h2 class="sh"><span>볼 테스트<small>${next.length}</small></span><button class="link" type="button" data-act="newWord" data-kid="${kid}">+ 테스트 추가</button></h2><ul class="card">`;
-  html+=next.length?next.map(h=>row(h)).join(''):'<p class="empty">예정된 테스트가 없어요. 테스트 추가로 반복 일정을 넣어 보세요.</p>';
-  html+='</ul>';
-  const rec=ws.filter(h=>h.done).sort((a,b)=>b.due.localeCompare(a.due));
-  html+=`<h2 class="sh"><span>기록<small>${rec.length}</small></span></h2><ul class="card">`;
-  html+=rec.length?rec.slice(0,30).map(h=>{const p=pctOf(h);return `<li class="row word wrec done" style="${k.v}"><button class="chk" type="button" data-act="word" data-id="${esc(h.id)}" aria-pressed="true" aria-label="기록 고치기"><span>${CHK}</span></button><button class="main" type="button" data-act="word" data-id="${esc(h.id)}"><span class="tt" style="text-decoration:none;color:var(--ink)">${esc(h.text||'단어 테스트')}</span><span class="st">${md(h.due)}${num(h.total)?` · ${num(h.correct)??'–'}/${num(h.total)}개`:''}</span>${h.note?`<span class="note2">${esc(h.note)}</span>`:''}</button>${p!=null?`<span class="score">${p}점</span>`:''}</li>`}).join(''):'<p class="empty">아직 기록이 없어요.</p>';
-  html+='</ul>';
-  return html;
-}
-
 /* ---------- 주간 일정 tab ---------- */
 function weekView(){
   const kids=ks(),t=today(),two=kids.length>1;
@@ -635,11 +601,13 @@ function weekView(){
     const cls=kids.flatMap(kid=>onDay(kid,dd).map(s=>({kid,s}))).sort((a,b)=>byTime(a.s,b.s));
     const its=items.filter(h=>kids.includes(h.kid)&&h.due===d).sort(order);
     const words=its.filter(isWord),hws=its.filter(h=>!isWord(h));
+    const gis=goals.filter(g=>kids.includes(g.kid)).flatMap(g=>walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&x.n.due===d).map(x=>({g,...x})));
     html+=`<section class="wd${d===t?' now':''}"><header class="wdh"><b>${WD[dd.getDay()]}</b><span>${dd.getMonth()+1}/${dd.getDate()}</span>${d===t?'<em>오늘</em>':''}<button type="button" class="wadd" data-addday="${d}" aria-label="${md(d)} 숙제 추가">+</button></header><div class="wdb">`;
-    if(!cls.length&&!its.length)html+='<p class="wnone" style="text-align:center;margin:18px 0">일정 없음</p>';
+    if(!cls.length&&!its.length&&!gis.length)html+='<p class="wnone" style="text-align:center;margin:18px 0">일정 없음</p>';
     if(cls.length)html+='<p class="wsec">수업</p>'+cls.map(({kid,s})=>{const k=skipKey(d,kid,s.sub),off=!!skips[k];return `<button type="button" class="wcls${off?' skip':''}" style="${KIDS[kid].v}" data-skip="${esc(k)}" data-label="${esc(md(d)+' '+KIDS[kid].name+' '+s.sub)}" aria-pressed="${off}" aria-label="${esc(KIDS[kid].name+' '+s.sub)} ${off?'결석 취소':'결석으로 표시'}"><i class="wdot"></i>${s.start?`<em>${esc(s.start)}</em>`:''}<span>${esc(s.sub)}${two?` <small>${esc(KIDS[kid].name)}</small>`:''}</span>${off?'<span class="abs">결석</span>':''}</button>`}).join('');
     if(words.length)html+=`<p class="wsec amber">${BOOK}단어 테스트</p>`+words.map(h=>{const [lab,cl]=wstat(h);return `<button type="button" class="wcard word" data-act="word" data-id="${esc(h.id)}" style="${KIDS[h.kid].v}"><span class="wtop"><b>${two?esc(KIDS[h.kid].name):'단어'}</b><span class="wst ${cl}">${lab}</span></span><span class="wtxt">${esc(h.text||'단어 테스트')}</span></button>`}).join('');
     if(hws.length)html+='<p class="wsec">숙제 마감</p>'+hws.map(h=>`<div class="wcard hw${h.done?' done':''}" style="${KIDS[h.kid].v}"><button type="button" class="wck" data-act="tick" data-id="${esc(h.id)}" aria-pressed="${!!h.done}" aria-label="${esc(h.text)} 완료">${CHK}</button><button type="button" class="wbody" data-act="edit" data-id="${esc(h.id)}"><span class="wtop">${two?`<b>${esc(KIDS[h.kid].name)}</b> · `:''}${isTask(h)?'할 일':esc(h.sub)}</span><span class="wtxt">${esc(h.text)}</span></button></div>`).join('');
+    if(gis.length)html+='<p class="wsec">목표</p>'+gis.map(({g,n,path})=>`<div class="wcard hw${n.done?' done':''}" style="${KIDS[g.kid].v}"><button type="button" class="wck" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="${!!n.done}" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="wbody" data-grec="${g.id}" data-n="${n.id}"><span class="wtop">${two?`<b>${esc(KIDS[g.kid].name)}</b> · `:''}${esc(g.title)}</span><span class="wtxt">${esc(path.slice(-1).concat(n.t).join(' › '))}</span></button></div>`).join('');
     html+='</div></section>';
   }
   return html+'</div>';
@@ -690,14 +658,15 @@ function goalCard(g){
   if(!ed&&L.length){
     const roots=g.par?g.nodes.filter(hasCh):[];
     const nx=(roots.length>1?roots.map(r=>nextLeaf(r.ch,[r.t])):[nextLeaf(g.nodes,[])]).filter(Boolean);
-    if(nx.length)h+=`<div class="gnext"><p>다음 할 일 · 이름을 누르면 점수를 기록해요</p>${nx.map(({n,path})=>`<div class="gnr"><button type="button" class="gck" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="false" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="gt" data-grec="${g.id}" data-n="${n.id}">${path.length?`<span class="gpath">${esc(path.join(' › '))}</span>`:''}${esc(n.t)}</button>${recBadge(n)}</div>`).join('')}</div>`;
+    if(nx.length)h+=`<div class="gnext"><p>다음 할 일 · 이름을 누르면 점수를 기록해요</p>${nx.map(({n,path})=>`<div class="gnr"><button type="button" class="gck" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="false" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="gt" data-grec="${g.id}" data-n="${n.id}">${path.length?`<span class="gpath">${esc(path.join(' › '))}</span>`:''}${esc(n.t)}${dueTag(n)}</button>${recBadge(n)}</div>`).join('')}</div>`;
     else h+='<p class="gyay">🎉 다 끝냈어요!</p>';
   }
   if(g.nodes.length)h+=`<ul class="gtree">${g.nodes.map(n=>nodeHtml(g,n,ed)).join('')}</ul>`;
   else if(!ed)h+='<p class="hint" style="margin:0">편집을 눌러 해야 할 일을 넣어 주세요.</p>';
   if(!ed){
+    const wg=isWG(g);if(wg){const bank=wordBank(g),left=bank.filter(e=>!e.done).length,lt=(g.qt||[]).slice(-1)[0];h+=`<div class="gwb"><div><b>오답 단어장 ${bank.length}개</b><span class="gc">외운 단어 ${bank.length-left}개${lt?` · 최근 누적 테스트 ${md(lt.d)} ${Math.round(lt.c/lt.t*100)}%`:''}</span></div>${bank.length?`<button type="button" class="btn main2" data-act="quiz" data-gid="${g.id}">누적 테스트</button>`:''}</div>`;if(!bank.length)h=h.replace(/<span class="gc">외운 단어 0개<\/span>/,'<span class="gc">Day 이름을 눌러 틀린 단어를 적으면 여기에 모여요</span>')}
     const rs=walk(g.nodes,[]).filter(x=>x.n.rec&&!hasCh(x.n)).sort((a,b)=>String(b.n.rec.date||'').localeCompare(String(a.n.rec.date||''))),rk=g.id+'/#rec',ro=gOpen.has(rk);
-    if(rs.length)h+=`<div class="grec"><button type="button" data-gtog="${esc(rk)}" aria-expanded="${ro}"><span>단원 기록 · 틀린 번호 모아 보기 <small class="gc">${rs.length}개</small></span><span class="gc">${ro?'접기':'보기'}</span></button>${ro?`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}</span>${r.wrong?`<span class="w">틀린 번호 ${esc(r.wrong)}</span>`:''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`:''}</div>`;
+    if(rs.length)h+=`<div class="grec"><button type="button" data-gtog="${esc(rk)}" aria-expanded="${ro}"><span>${wg?'Day 기록 · 틀린 단어 모아 보기':'단원 기록 · 틀린 번호 모아 보기'} <small class="gc">${rs.length}개</small></span><span class="gc">${ro?'접기':'보기'}</span></button>${ro?`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}</span>${r.wrong?`<span class="w">${wg?'틀린 단어 '+esc(wordItems(r.wrong).map(x=>x.m?x.w+'('+x.m+')':x.w).join(', ')):'틀린 번호 '+esc(r.wrong)}</span>`:''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`:''}</div>`;
   }
   if(ed)h+=`<div class="gacts"><button type="button" class="btn" data-gadd="${g.id}" data-n="">+ 항목 추가</button><button type="button" class="btn danger" data-act="delGoal" data-gid="${g.id}" style="margin:0">목표 지우기</button><button type="button" class="btn main2" data-act="doneEdit">편집 끝</button></div>`;
   return h+'</section>';
@@ -708,8 +677,9 @@ function nodeHtml(g,n,ed){
   h+=has?`<button type="button" class="gcar" data-gtog="${esc(key)}" aria-expanded="${open}" aria-label="${esc(n.t)} ${open?'접기':'펼치기'}">›</button>`:'<span class="gcar"></span>';
   h+=`<button type="button" class="gck${has&&a&&!full?' part':''}" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="${full}" aria-label="${esc(n.t)} ${full?'완료 취소':'완료'}">${CHK}</button>`;
   if(ed)h+=`<input class="gin" id="gi-${g.id}-${n.id}" data-gname="${g.id}" data-n="${n.id}" value="${esc(n.t)}" maxlength="40" aria-label="항목 이름"><button type="button" class="gmini" data-gup="${g.id}" data-n="${n.id}" aria-label="위로">↑</button><button type="button" class="gmini" data-gadd="${g.id}" data-n="${n.id}" aria-label="${esc(n.t)} 아래에 하위 항목 추가">+</button><button type="button" class="gmini del" data-gdel="${g.id}" data-n="${n.id}" aria-label="${esc(n.t)} 지우기">✕</button>`;
-  else{const pr=has?rate(L):null;h+=`<button type="button" class="gt" ${has?`data-gtog="${esc(key)}"`:`data-grec="${g.id}" data-n="${n.id}"`}>${esc(n.t)}${!has&&n.rec&&n.rec.wrong?`<small>틀린 번호 ${esc(n.rec.wrong)}</small>`:''}</button>${has?`${pr!=null?`<span class="gsc${pr<70?' low':''}">${pr}%</span>`:''}<span class="gc">${a}/${L.length}</span>`:recBadge(n)}`}
+  else{const pr=has?rate(L):null;h+=`<button type="button" class="gt" ${has?`data-gtog="${esc(key)}"`:`data-grec="${g.id}" data-n="${n.id}"`}>${esc(n.t)}${dueTag(n)}${!has&&n.rec&&n.rec.wrong?`<small>${isWG(g)?'틀린 단어 '+esc(wordItems(n.rec.wrong).map(x=>x.w).join(', ')):'틀린 번호 '+esc(n.rec.wrong)}</small>`:''}</button>${has?`${pr!=null?`<span class="gsc${pr<70?' low':''}">${pr}%</span>`:''}<span class="gc">${a}/${L.length}</span>`:recBadge(n)}`}
   h+='</div>';
+  if(ed)h+=`<label class="gnd"><span>날짜</span><input type="date" id="gn-${g.id}-${n.id}" data-gnd="${g.id}" data-n="${n.id}" value="${esc(n.due||'')}" aria-label="${esc(n.t)} 날짜"></label>`;
   if(open)h+=`<ul>${n.ch.map(c=>nodeHtml(g,c,ed)).join('')}</ul>`;
   return h+'</li>';
 }
@@ -718,36 +688,76 @@ const recOk=r=>!!(r&&num(r.total)>0&&num(r.correct)!=null);
 const rate=list=>{let t=0,c=0;for(const x of list)if(recOk(x.rec)){t+=+x.rec.total;c+=+x.rec.correct}return t?Math.round(c/t*100):null};
 const recBadge=n=>{if(!recOk(n.rec))return '';const p=Math.round(n.rec.correct/n.rec.total*100);return `<span class="gsc${p<70?' low':''}">${p}%</span>`};
 function walk(nodes,path){return nodes.flatMap(n=>[{n,path}].concat(hasCh(n)?walk(n.ch,path.concat(n.t)):[]))}
+/* 단어책 목표: 틀린 단어를 적고, 모인 단어로 오답 누적 테스트를 봐요 */
+const isWG=g=>g.tpl==='word'||(!g.tpl&&gLeaves(g).length>0&&gLeaves(g).every(n=>/^[A-Za-z가-힣]+ \d+$/.test(n.t)));
+const wordKey=w=>String(w).trim().toLowerCase().replace(/\s+/g,' ');
+function wordItems(s){return String(s||'').split(/[,\n;]+/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.+?)\s*(?:[:=]|\s-\s)\s*(.+)$/);return m?{w:m[1].trim(),m:m[2].trim()}:{w:x,m:''}})}
+function wordBank(g){
+  const m=new Map();
+  for(const {n} of walk(g.nodes,[]))if(!hasCh(n)&&n.rec&&n.rec.wrong)for(const it of wordItems(n.rec.wrong)){const k=wordKey(it.w);let e=m.get(k);if(!e){e={k,w:it.w,m:'',miss:0,from:[]};m.set(k,e)}if(it.m)e.m=it.m;e.miss++;if(!e.from.includes(n.t))e.from.push(n.t)}
+  const st=new Map((g.wb||[]).map(s=>[s.k,s]));
+  for(const e of m.values()){const s=st.get(e.k)||{};e.miss+=s.tm||0;e.ok=s.ok||0;e.done=!!s.done}
+  return [...m.values()].sort((a,b)=>(a.done-b.done)||(b.miss-a.miss)||a.w.localeCompare(b.w));
+}
+let qG=null,qAns={},qShow=new Set();
+function qList(){const g=goals.find(x=>x.id===qG);return g?wordBank(g).filter(e=>$('qAll').checked||!e.done):[]}
+function qPaint(){
+  const L=qList(),hide=$('qHide').checked,n=Object.keys(qAns).length,c=Object.values(qAns).filter(v=>v===1).length;
+  $('qList').innerHTML=L.length?L.map(e=>{const a=qAns[e.k],sh=!hide||qShow.has(e.k);return `<li><div class="qw"><b>${esc(e.w)}</b><button type="button" class="qm${sh?'':' hid'}" data-qm="${esc(e.k)}">${sh?esc(e.m||'(뜻 없음)'):'뜻 보기'}</button><small>틀림 ${e.miss}번${e.ok?` · 연속 ${e.ok}번 맞힘`:''}${e.done?' · 외운 단어':''} · ${esc(e.from.slice(0,3).join(', '))}</small></div><div class="qa"><button type="button" data-qa="${esc(e.k)}" data-v="1" aria-pressed="${a===1}">맞음</button><button type="button" data-qa="${esc(e.k)}" data-v="0" aria-pressed="${a===0}">틀림</button></div></li>`}).join(''):'<p class="empty" style="padding:8px 0">테스트할 단어가 없어요. 모두 외웠거나 아직 틀린 단어가 없어요.</p>';
+  $('qSum').textContent=n?`${n}개 채점 · 맞음 ${c}개 (${Math.round(c/n*100)}%). 두 번 연속 맞히면 '외운 단어'가 되어 다음 테스트에서 빠져요.`:'두 번 연속 맞히면 \'외운 단어\'가 되어 다음 테스트에서 빠져요.';
+}
+function openQuiz(gid){const g=goals.find(x=>x.id===gid);if(!g)return;qG=gid;qAns={};qShow=new Set();$('qAll').checked=false;$('qHide').checked=true;$('qSub').textContent=`${KIDS[g.kid].name} · ${g.title}`;qPaint();$('qSheet').classList.add('open')}
+const closeQuiz=()=>$('qSheet').classList.remove('open');
+$('qList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.qm!=null){const k=b.dataset.qm;qShow.has(k)?qShow.delete(k):qShow.add(k)}if(b.dataset.qa!=null){const k=b.dataset.qa,v=+b.dataset.v;if(qAns[k]===v)delete qAns[k];else qAns[k]=v}qPaint()};
+$('qHide').onchange=qPaint;$('qAll').onchange=qPaint;$('qCancel').onclick=closeQuiz;
+$('qSheet').onclick=e=>{if(e.target===$('qSheet'))closeQuiz()};
+$('qf').onsubmit=e=>{
+  e.preventDefault();const ks=Object.keys(qAns);if(!ks.length){$('qSum').textContent='맞음·틀림을 하나 이상 눌러 주세요.';return}
+  const ans={...qAns},gid=qG;closeQuiz();
+  mutGoal(gid,g=>{const wb=new Map((g.wb||[]).map(s=>[s.k,{...s}]));let c=0,grad=0;
+    for(const k of ks){const s=wb.get(k)||{k,tm:0,ok:0,done:false};if(ans[k]===1){c++;s.ok=(s.ok||0)+1;if(s.ok>=2&&!s.done){s.done=true;grad++}}else{s.tm=(s.tm||0)+1;s.ok=0;s.done=false}wb.set(k,s)}
+    g.wb=[...wb.values()];g.qt=(g.qt||[]).concat({d:today(),t:ks.length,c}).slice(-30);
+    return `누적 테스트 ${ks.length}개 중 ${c}개 맞았어요${grad?` · 새로 외운 단어 ${grad}개`:''}`});
+};
+/* 날짜: 항목마다 할 날짜(n.due) */
+const dueTag=n=>{if(!n.due)return '';const late=!n.done&&!hasCh(n)&&n.due<today();return ` <span class="gdue${late?' late':''}">${md(n.due)}${late?' 지남':''}</span>`};
 function wrongCount(s){let c=0;for(const t of String(s||'').split(/[,\s]+/).filter(Boolean)){const m=t.match(/^(\d+)[~-](\d+)$/);if(m){const a=+m[1],b=+m[2];c+=b>=a?b-a+1:1}else c++}return c}
 let rG=null,rN=null,rCorrectE=false;
 function rPaint(){const t=num($('rTotal').value),c=num($('rCorrect').value);$('rPct').textContent=t&&c!=null&&c<=t?Math.round(c/t*100)+'%':'–'}
 function openRec(gid,id){
   const g=goals.find(x=>x.id===gid);if(!g)return;const w=walk(g.nodes,[]).find(x=>x.n.id===id);if(!w)return;
-  rG=gid;rN=id;const r=w.n.rec||{};rCorrectE=r.correct!=null&&r.wrong==null;
+  rG=gid;rN=id;rWG=isWG(g);const r=w.n.rec||{};rCorrectE=r.correct!=null&&r.wrong==null;
   $('rTitle').textContent=w.n.t;$('rPath').textContent=w.path.join(' › ');
-  $('rTotal').value=r.total??'';$('rCorrect').value=r.correct??'';$('rWrong').value=r.wrong||'';$('rDate').value=r.date||today();$('rMemo').value=r.memo||'';
-  $('rDone').checked=w.n.rec?!!w.n.done:true;$('rDel').hidden=!w.n.rec;$('rErr').textContent='';
+  $('rTotalL').textContent=rWG?'단어 수':'문제 수';$('rWrongL').textContent=rWG?'틀린 단어':'틀린 문제 번호';
+  $('rWrong').placeholder=rWG?'예: receive: 받다\nseparate: 분리하다':'예: 3, 7, 12~15';
+  $('rHint').textContent=rWG?'한 줄에 하나씩(또는 쉼표로) 적어요. 뜻은 "단어: 뜻"처럼 붙이면 누적 테스트에 같이 나와요. 틀린 단어 수만큼 맞은 개수를 계산해요.':'틀린 번호를 넣으면 맞은 개수를 알아서 계산해요.';
+  $('rDoneL').textContent=rWG?'이 Day 끝냈어요':'이 단원 끝냈어요';
+  $('rTotal').value=r.total??'';$('rCorrect').value=r.correct??'';$('rWrong').value=r.wrong||'';$('rDate').value=r.date||today();$('rMemo').value=r.memo||'';$('rDue').value=w.n.due||'';
+  $('rDone').checked=!!w.n.done;$('rDel').hidden=!w.n.rec;$('rErr').textContent='';
   rPaint();$('rSheet').classList.add('open');setTimeout(()=>$('rTotal').focus(),30);
 }
 const closeRec=()=>$('rSheet').classList.remove('open');
-function rAuto(){if(rCorrectE)return;const t=num($('rTotal').value),w=$('rWrong').value.trim();if(t!=null&&w)$('rCorrect').value=Math.max(0,t-wrongCount(w));else if(t!=null&&!w&&$('rCorrect').value==='')return}
+let rWG=false;
+function rAuto(){$('rDone').checked=true;if(rCorrectE)return;const t=num($('rTotal').value),w=$('rWrong').value.trim();if(t!=null&&w)$('rCorrect').value=Math.max(0,t-(rWG?wordItems(w).length:wrongCount(w)))}
 $('rTotal').oninput=()=>{rAuto();rPaint()};
 $('rWrong').oninput=()=>{rAuto();rPaint()};
-$('rCorrect').oninput=()=>{rCorrectE=$('rCorrect').value!=='';rPaint()};
+$('rCorrect').oninput=()=>{rCorrectE=$('rCorrect').value!=='';$('rDone').checked=true;rPaint()};
 $('rCancel').onclick=closeRec;
 $('rSheet').onclick=e=>{if(e.target===$('rSheet'))closeRec()};
 $('rDel').onclick=()=>{const gid=rG,id=rN;closeRec();mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r||!r.n.rec)return false;delete r.n.rec;return `${r.n.t} 기록을 지웠어요`})};
 $('rf').onsubmit=e=>{
   e.preventDefault();
-  const t=num($('rTotal').value),c=num($('rCorrect').value),wr=$('rWrong').value.trim(),memo=$('rMemo').value.trim(),date=$('rDate').value,done=$('rDone').checked;
-  if(t!=null&&(t<1||!Number.isInteger(t))){$('rErr').textContent='문제 수는 1 이상의 정수로 넣어 주세요.';return}
+  const t=num($('rTotal').value),c=num($('rCorrect').value),wr=$('rWrong').value.trim(),memo=$('rMemo').value.trim(),date=$('rDate').value,done=$('rDone').checked,due=$('rDue').value;
+  if(t!=null&&(t<1||!Number.isInteger(t))){$('rErr').textContent=(rWG?'단어 수':'문제 수')+'는 1 이상의 정수로 넣어 주세요.';return}
   if(c!=null&&(c<0||!Number.isInteger(c))){$('rErr').textContent='맞은 개수는 0 이상의 정수로 넣어 주세요.';return}
   if(c!=null&&t==null){$('rErr').textContent='문제 수도 넣어 주세요.';return}
   if(c!=null&&c>t){$('rErr').textContent='맞은 개수가 문제 수보다 많아요.';return}
   const gid=rG,id=rN;closeRec();
   mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r)return false;const n=r.n;
     const rec={date:date||today()};if(t!=null)rec.total=t;if(c!=null)rec.correct=c;if(wr)rec.wrong=wr;if(memo)rec.memo=memo;
-    n.rec=rec;if(done!==!!n.done){n.done=done;n.doneAt=done?Date.now():null}
+    if(t!=null||c!=null||wr||memo)n.rec=rec;else delete n.rec;
+    if(due)n.due=due;else delete n.due;
+    if(done!==!!n.done){n.done=done;n.doneAt=done?Date.now():null}
     if(done&&gLeaves(g).every(x=>x.done))return `🎉 "${g.title}" 목표를 다 끝냈어요!`;
     return null});
 };
@@ -835,7 +845,7 @@ $('gf').onsubmit=async e=>{
   const r=gBuild();if(r.err){$('gErr').textContent=r.err;return}
   const def=gTplV==='book'?`${$('gSeries').value.trim()||'문제집'} 완독`:gTplV==='word'?`${$('gWBook').value.trim()||'단어책'} 완독`:'';
   const title=$('gTitle').value.trim()||def;if(!title){$('gErr').textContent='목표 이름을 넣어 주세요.';return}
-  const g={id:newId(),kid:gKid,title,due:$('gDue').value||'',par:r.par,nodes:r.nodes,created:Date.now()};
+  const g={id:newId(),kid:gKid,title,due:$('gDue').value||'',par:r.par,nodes:r.nodes,created:Date.now(),tpl:gTplV};
   if(r.par||r.nodes.length<=6)for(const n of r.nodes)if(hasCh(n))gOpen.add(g.id+'/'+n.id);
   saveOpen();if(!r.nodes.length)gEdit=g.id;
   $('gSave').disabled=true;
@@ -851,9 +861,7 @@ function setupView(){
   for(const kid of ks()){
     const k=KIDS[kid],st=draft.sets[kid];
     html+=`<section class="card pad setk" style="${k.v}"><h3>${k.name}</h3>
-      <div class="row2"><label>학년<input id="g-${kid}" data-set="${kid}" data-f="grade" value="${esc(st.grade)}" maxlength="10"></label><label>기본 출제 단어 수<input id="c-${kid}" data-set="${kid}" data-f="count" type="number" inputmode="numeric" min="1" max="500" value="${esc(st.count)}" placeholder="예: 30"></label></div>
-      <label>단어책<input id="b-${kid}" data-set="${kid}" data-f="book" value="${esc(st.book)}" maxlength="40"></label>
-      <div><div class="lbl">단어 테스트 요일</div><div class="pick days">${WORDER.map(d=>`<button type="button" data-wdk="${kid}" data-wd="${d}" aria-pressed="${(st.wdays||[]).includes(d)}">${WD[d]}</button>`).join('')}</div></div>
+      <label>학년<input id="g-${kid}" data-set="${kid}" data-f="grade" value="${esc(st.grade)}" maxlength="10"></label>
       <label>학원 수업 시작일 (선택)<input type="date" id="f-${kid}" data-set="${kid}" data-f="from" value="${esc(st.from||'')}"></label>
       <p class="hint" style="margin:-6px 0 0">이 날짜 전에는 ${esc(k.name)} 수업이 주간 일정에 나오지 않아요. 수업마다 다르면 아래 각 수업에서 정해요.</p>
       <div class="lbl" style="margin:6px 0 -4px">학원 수업</div>
@@ -869,7 +877,7 @@ function setupView(){
   html+='</div>';
   html+=`<div class="savebar"${dirty?'':' hidden'} id="saveBar"><span id="saveMsg">바뀐 내용이 있어요</span><span style="display:flex;gap:6px"><button type="button" class="btn" data-act="setupReset" style="background:transparent;color:var(--bg)">되돌리기</button><button type="button" class="btn" data-act="setupSave">저장</button></span></div>`;
   html+=`<h2 class="sh"><span>시간표 미리보기</span></h2><div class="cols">${ks().map(timetableCard).join('')}</div>`;
-  html+=`<h2 class="sh"><span>계정·백업</span></h2><section class="card pad acct"><p style="margin:0">${me?`<b>${esc(NAMES[me])}</b>(으)로 들어와 있어요.`:'이 브라우저에만 저장하고 있어요.'}</p><div class="acts"><button type="button" class="btn" data-act="export">백업 내려받기</button><button type="button" class="btn" data-act="import">백업 파일로 가져오기</button>${me?'<button type="button" class="btn danger" data-act="logout" style="margin:0">로그아웃</button>':''}</div></section>`;
+  html+=`<h2 class="sh"><span>계정·백업</span></h2><section class="card pad acct"><p style="margin:0">${me?`<b>${esc(NAMES[me])}</b>(으)로 들어와 있어요.`:'이 브라우저에만 저장하고 있어요.'}</p><div class="acts"><button type="button" class="btn" data-act="export">백업 내려받기</button><button type="button" class="btn" data-act="import">백업 파일로 가져오기</button>${me?'<button type="button" class="btn danger" data-act="logout" style="margin:0">로그아웃</button>':''}</div>${oldWords.length?`<p class="hint" style="margin:4px 0 0">예전 단어 테스트 메뉴에 남은 기록이 ${oldWords.length}개 있어요. 이제 화면에는 나오지 않아요.</p><div class="acts"><button type="button" class="btn danger" data-act="dropWords" style="margin:0">예전 단어 테스트 기록 ${oldWords.length}개 지우기</button></div>`:''}</section>`;
   return html;
 }
 function timetableCard(kid){
@@ -889,7 +897,6 @@ function render(soft){
   for(const b of $('tabs').children){if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
   let html='';
   if(tab==='home')html=`<div class="cols">${kids.map(kid=>`<div class="col" style="${KIDS[kid].v}">${homeCol(kid)}</div>`).join('')}</div>`;
-  if(tab==='words')html=`<div class="cols">${kids.map(kid=>`<div class="col" style="${KIDS[kid].v}">${wordsCol(kid)}</div>`).join('')}</div>`;
   if(tab==='week')html=weekView();
   if(tab==='goals')html=`<div class="cols">${kids.map(kid=>`<div class="col" style="${KIDS[kid].v}">${goalsCol(kid)}</div>`).join('')}</div>`;
   if(tab==='setup')html=setupView();
@@ -897,7 +904,7 @@ function render(soft){
   if(!(soft&&tab==='setup'&&dirty))$('view').innerHTML=html;
   if(gFocus&&$(gFocus)){const x=$(gFocus);gFocus=null;x.focus();x.select()}
   else if(fid){const x=$(fid);if(x&&x!==document.activeElement){if(fval!=null)x.value=fval;x.focus()}}
-  $('addBtn').hidden=tab==='setup';$('addTxt').textContent=tab==='words'?'테스트 추가':tab==='goals'?'목표 추가':'추가';
+  $('addBtn').hidden=tab==='setup';$('addTxt').textContent=tab==='goals'?'목표 추가':'추가';
   $('sample').innerHTML=tab==='home'&&items.some(h=>h.sample)?`<div class="banner"><span>지금 보이는 것 중 일부는 예시예요.</span><button class="btn" type="button" data-act="clearSamples">예시 지우기</button></div>`:'';
   const subs=[...new Set([...sched.jg,...sched.js].map(s=>s.sub).concat(items.filter(h=>!isTask(h)).map(h=>h.sub)).filter(Boolean))];
   $('subList').innerHTML=subs.map(s=>`<option value="${esc(s)}">`).join('');
@@ -957,50 +964,7 @@ $('f').onsubmit=async e=>{
   }catch(err){fail(err)}finally{$('fSave').disabled=false}
 };
 
-/* ---------- word test sheet ---------- */
-let wKid='jg',wId=null,wDays=new Set();
-function wPaint(){
-  $('wWho').innerHTML=Object.entries(KIDS).map(([id,k])=>`<button type="button" style="${k.v}" data-kid="${id}" aria-pressed="${id===wKid}">${k.name}</button>`).join('');
-  $('wBook').textContent=S(wKid).book?'단어책: '+S(wKid).book:'';
-  $('wDays').innerHTML=WORDER.map(i=>`<button type="button" data-wd="${i}" aria-pressed="${wDays.has(i)}">${WD[i]}</button>`).join('');
-  const t=num($('wTotal').value),c=num($('wCorrect').value);$('wPct').textContent=t&&c!=null?Math.round(c/t*100)+'점':'–';
-}
-function openWord(h,kid){
-  wId=h?h.id:null;wKid=h?h.kid:kid||(who==='all'?'jg':who);wDays=new Set(S(wKid).wdays||[]);
-  $('wTitle').textContent=h?'단어 테스트 기록':'단어 테스트 추가';
-  $('wDue').value=h?h.due:today();$('wRange').value=h?(h.text&&h.text!=='단어 테스트'?h.text:''):'';
-  $('wTotal').value=h&&num(h.total)!=null?num(h.total):(S(wKid).count||'');$('wCorrect').value=h&&num(h.correct)!=null?num(h.correct):'';
-  $('wNote').value=h?(h.note||''):'';$('wDone').checked=h?!!h.done:false;
-  $('wRep').checked=false;$('wRepBox').hidden=true;$('wRepWrap').hidden=!!h;$('wDel').hidden=!h;$('wErr').textContent='';
-  wPaint();$('wSheet').classList.add('open');setTimeout(()=>$(h&&!h.done?'wCorrect':'wRange').focus(),30);
-}
-const closeWord=()=>$('wSheet').classList.remove('open');
-$('wWho').onclick=e=>{const b=e.target.closest('[data-kid]');if(b){wKid=b.dataset.kid;if(!wId){wDays=new Set(S(wKid).wdays||[]);if(!$('wTotal').value)$('wTotal').value=S(wKid).count||''}wPaint()}};
-$('wDays').onclick=e=>{const b=e.target.closest('[data-wd]');if(b){const i=+b.dataset.wd;wDays.has(i)?wDays.delete(i):wDays.add(i);wPaint()}};
-$('wRep').onchange=()=>{$('wRepBox').hidden=!$('wRep').checked};
-$('wCorrect').oninput=()=>{if($('wCorrect').value!=='')$('wDone').checked=true;wPaint()};
-$('wTotal').oninput=wPaint;
-$('wCancel').onclick=closeWord;
-$('wSheet').onclick=e=>{if(e.target===$('wSheet'))closeWord()};
-$('wDel').onclick=async()=>{const h=items.find(x=>x.id===wId);if(!h)return;closeWord();try{await drop(h.id);toast('단어 테스트를 지웠어요',()=>put(h.id,strip(h)))}catch(e){fail(e)}};
-$('wf').onsubmit=async e=>{
-  e.preventDefault();
-  const due=$('wDue').value,range=$('wRange').value.trim(),total=num($('wTotal').value),correct=num($('wCorrect').value),note=$('wNote').value.trim(),done=$('wDone').checked;
-  if(!due){$('wErr').textContent='날짜를 넣어 주세요.';return}
-  if(total!=null&&(total<1||!Number.isInteger(total))){$('wErr').textContent='출제 단어 수는 1 이상의 정수로 넣어 주세요.';return}
-  if(correct!=null&&(correct<0||!Number.isInteger(correct))){$('wErr').textContent='맞은 개수는 0 이상의 정수로 넣어 주세요.';return}
-  if(correct!=null&&total==null){$('wErr').textContent='출제 단어 수도 넣어 주세요.';return}
-  if(correct!=null&&correct>total){$('wErr').textContent='맞은 개수가 출제 단어 수보다 많아요.';return}
-  const base={kid:wKid,kind:'word',sub:'',text:range||'단어 테스트',total:total??null,correct:correct??null,note,done,memo:''};
-  $('wSave').disabled=true;
-  try{
-    if(wId){const old=items.find(x=>x.id===wId)||{};await put(wId,{...strip(old),...base,due,doneAt:done?(old.doneAt||Date.now()):null,sample:false})}
-    else if($('wRep').checked&&wDays.size){const st=parse(due),wks=+$('wWeeks').value;for(let i=0;i<wks*7;i++){const d=add(st,i);if(wDays.has(d.getDay()))await put(newId(),{...base,text:'단어 테스트',correct:null,note:'',done:false,due:ymd(d),created:Date.now()})}}
-    else await put(newId(),{...base,due,created:Date.now(),doneAt:done?Date.now():null});
-    closeWord();
-  }catch(err){fail(err)}finally{$('wSave').disabled=false}
-};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();closeWord();$('gSheet').classList.remove('open');$('rSheet').classList.remove('open')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();$('gSheet').classList.remove('open');$('rSheet').classList.remove('open');$('qSheet').classList.remove('open')}});
 
 /* ---------- actions ---------- */
 let undo=null,tmr=0;
@@ -1020,11 +984,11 @@ $('view').addEventListener('click',async e=>{
   try{
     if(act==='tick'&&h)await put(h.id,{...strip(h),done:!h.done,doneAt:h.done?null:Date.now()});
     if(act==='edit'&&h)openForm(h);
-    if(act==='word'&&h)openWord(h);
-    if(act==='newWord')openWord(null,b.dataset.kid);
+    if(act==='dropWords'){const ws=oldWords.slice();if(ws.length&&confirm(`예전 단어 테스트 기록 ${ws.length}개를 지울까요? 되돌릴 수 없어요.`)){for(const x of ws)await drop(x.id);oldWords=[];render();toast(`단어 테스트 기록 ${ws.length}개를 지웠어요`,null)}}
     if(act==='newGoal')openGoal(b.dataset.kid);
     if(act==='editGoal'){gEdit=b.dataset.gid;render()}
     if(act==='doneEdit'){gEdit=null;render()}
+    if(act==='quiz')openQuiz(b.dataset.gid);
     if(act==='delGoal'){const g=goals.find(x=>x.id===b.dataset.gid);if(g&&confirm(`'${g.title}' 목표를 지울까요?`)){gEdit=null;await dropGoal(g.id);toast(`'${g.title}' 목표를 지웠어요`,()=>putGoal(g))}}
     if(act==='quick')openForm(null,{kid:b.dataset.kid,sub:b.dataset.sub});
     if(act==='toggleDone'){showDone[b.dataset.kid]=!showDone[b.dataset.kid];render()}
@@ -1039,6 +1003,7 @@ $('view').addEventListener('change',e=>{
   const t=e.target,d=t.dataset;
   if(d.gname){const v=t.value.trim();if(v)mutGoal(d.gname,g=>{const r=findNode(g.nodes,d.n);if(!r||r.n.t===v)return false;r.n.t=v;return null})}
   if(d.gtitle){const v=t.value.trim();if(v)mutGoal(d.gtitle,g=>{if(g.title===v)return false;g.title=v;return null})}
+  if(d.gnd)mutGoal(d.gnd,g=>{const r=findNode(g.nodes,d.n);if(!r||(r.n.due||'')===t.value)return false;if(t.value)r.n.due=t.value;else delete r.n.due;return null});
   if(d.gdue)mutGoal(d.gdue,g=>{if((g.due||'')===t.value)return false;g.due=t.value;return null});
 });
 $('view').addEventListener('input',e=>{
@@ -1069,7 +1034,7 @@ $('sample').addEventListener('click',async e=>{
 });
 $('who').onclick=e=>{const b=e.target.closest('[data-v]');if(b){who=b.dataset.v;saveView();render()}};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)};
-$('addBtn').onclick=()=>{if(tab==='words')openWord(null);else if(tab==='goals')openGoal();else openForm(null)};
+$('addBtn').onclick=()=>{if(tab==='goals')openGoal();else openForm(null)};
 $('homeAll').onclick=()=>{who='all';saveView();if(tab==='home')render();else go('home')};
 
 /* ---------- boot ---------- */
@@ -1084,7 +1049,7 @@ function exportBackup(){
 $('impFile').onchange=async()=>{
   const f=$('impFile').files[0];$('impFile').value='';if(!f)return;
   let d;try{d=JSON.parse(await f.text())}catch(e){toast('백업 파일을 읽지 못했어요.',null);return}
-  const hw=Array.isArray(d&&d.hw)?d.hw.filter(h=>h&&typeof h.id==='string'&&h.kid in KIDS&&typeof h.due==='string'):null;
+  const hw=Array.isArray(d&&d.hw)?d.hw.filter(h=>h&&typeof h.id==='string'&&h.kid in KIDS&&typeof h.due==='string'&&h.kind!=='word'):null;
   if(!d||d.app!=='chagok'||!hw){toast('차곡차곡 백업 파일이 아니에요.',null);return}
   if(!confirm(`숙제·테스트 ${hw.length}개와 학원 설정을 가져올까요? 같은 항목은 백업 내용으로 바뀌어요.`))return;
   try{
@@ -1127,7 +1092,7 @@ function startData(){
   unsubs.push(skipDoc.onSnapshot(s=>{const v=s.exists?s.data():null;skips=v&&typeof v==='object'?v:{};render(true)},e=>console.error(e)));
   const timer=setTimeout(()=>status('숙제장을 아직 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',true),10000);
   unsubs.push(F.onSnapshot(F.collection(fs,'hw'),snap=>{
-    items=snap.docs.map(d=>({...d.data(),id:d.id})).filter(h=>h.kid in KIDS&&typeof h.due==='string');
+    items=splitWords(snap.docs.map(d=>({...d.data(),id:d.id})).filter(h=>h.kid in KIDS&&typeof h.due==='string'));
     clearTimeout(timer);status('자동 저장돼요. 가족 누구의 휴대폰에서 열어도 같은 숙제장이 보여요.');
     render(true);
   },e=>{clearTimeout(timer);console.error(e);status(e&&e.code==='permission-denied'?'이 계정은 숙제장을 볼 권한이 없어요. 보안 규칙의 이메일을 확인해 주세요.':'숙제장을 불러오지 못했어요. 페이지를 다시 열어 주세요.',true)}));
