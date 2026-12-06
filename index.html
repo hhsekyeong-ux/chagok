@@ -254,13 +254,13 @@ input:focus,textarea:focus{border-color:color-mix(in srgb,var(--ink) 25%,transpa
 .wdot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--c);align-self:center}
 .wcls.skip .wdot{background:var(--line)}
 .whint{margin:-4px 4px 10px;font-size:13px;color:var(--soft)}
-.wcard{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--card);font:inherit;color:inherit}
+.wcard{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 9px;background:var(--card);font:inherit;color:inherit}
 .wcard.word{flex-direction:column;gap:2px;background:light-dark(#fffbeb,#29240f);border-color:light-dark(#fde68a,#4a3f1c);cursor:pointer}
-.wtop{display:flex;align-items:center;gap:4px;width:100%;font-size:12px;color:var(--soft)}
+.wtop{display:flex;align-items:center;gap:4px;width:100%;font-size:11px;color:var(--soft)}
 .wtop b{color:var(--ink);font-weight:800}
 .wst{margin-left:auto;font-weight:800;font-size:12px;white-space:nowrap}
 .wst.wait{color:light-dark(#c2410c,#fb923c)}.wst.miss{color:var(--red)}.wst.ok{color:light-dark(#15803d,#4ade80)}
-.wtxt{font-size:14px;line-height:1.4;overflow-wrap:anywhere;color:var(--ink)}
+.wtxt{font-size:13px;line-height:1.4;overflow-wrap:anywhere;color:var(--ink)}
 .wcard .wck{flex:none;width:22px;height:22px;margin-top:1px;border-radius:6px;border:2px solid color-mix(in srgb,var(--c) 60%,var(--line));background:none;display:grid;place-items:center;padding:0;position:relative}
 .wcard .wck::after{content:"";position:absolute;inset:-10px}
 .wcard .wck svg{width:13px;height:13px;stroke:var(--on,#fff);stroke-width:3.2;fill:none;opacity:0}
@@ -415,6 +415,9 @@ span.gcar{visibility:hidden}
       <label>단계 (푸는 순서대로, 쉼표로 나눠요)<input id="gSteps" maxlength="60" value="B스텝, A스텝"></label>
       <div><div class="lbl">순서</div><div class="pick" id="gOrder"><button type="button" data-ord="step">한 단계씩 트랙 전체를 먼저</button><button type="button" data-ord="book">책마다 단계를 차례로</button></div><p class="hint" id="gOrdHint" style="margin:8px 0 0"></p></div>
       <div><div class="lbl">책마다 단원 (쉼표로 나누거나 단원 수만 넣어도 돼요. 비워 두면 단원 없이 만들어요)</div><p class="hint" id="gUnitHint" style="margin:0 0 8px"></p><div class="gunits" id="gUnits"></div></div>
+    </div>
+    <div id="gListBox" style="display:grid;gap:8px">
+      <label>항목 목록 (선택)<textarea id="gItems" rows="6" placeholder="한 줄에 하나씩 붙여 넣어요.&#10;예: 강의 목록을 복사해서 붙여 넣기&#10;숫자만 넣으면 1강~그 숫자강까지 만들어요 (예: 35)&#10;# 로 시작하는 줄은 묶음 이름이 돼요 (예: # 1단원)"></textarea></label>
     </div>
     <div id="gWordBox" style="display:grid;gap:14px">
       <label>단어책 이름<input id="gWBook" maxlength="40" placeholder="예: 워드마스터 중등 고난도"></label>
@@ -811,7 +814,22 @@ function gBuild(){
     if(tracks.length===1)return{nodes:trk(tracks[0]),par:false};
     return{nodes:gLinesV().map(x=>mk(x.label?`${x.label} (${x.books.join(' → ')})`:x.books.join(' → '),trk(x.books))),par:gLinesM==='par'};
   }
-  return{nodes:[],par:false};
+  /* 직접 만들기: pasted list. "35" → 1강~35강, "# 이름" starts a group, trailing play times are dropped */
+  const raw=$('gItems').value.trim();
+  if(/^\d{1,3}$/.test(raw)){const n=Math.min(+raw,300);return{nodes:Array.from({length:n},(_,i)=>mk(`${i+1}강`)),par:false}}
+  const out=[];let grp=null;
+  /* tidy text copied from a lecture site: lone numbers, "자막", play times, "[1강]" brackets */
+  const lines=raw.split('\n').map(l=>l.replace(/\s+\d{1,2}:\d{2}(:\d{2})?\s*$/,'').replace(/\s*\[?자막\]?\]?\s*\d*\s*$/,'').replace(/\]\s*$/,'').replace(/^\[(\d+강)\]\s*/,'$1 ').trim()).filter(l=>l&&!/^\d+$/.test(l));
+  /* "3강 Chapter 02 시제 - Unit 1" → group "Chapter 02 시제", item "3강 Unit 1" */
+  const CH=/^(\d+강)\s+Chapter\s*(\d+)\s+(.+?)\s*-\s*(.+)$/i,CT=/^(\d+강)\s+Chapter\s*([\d~]+)\s*-\s*(Chapter Test.*)$/i;
+  const auto=lines.filter(l=>CH.test(l)).length>=3;
+  for(const l of lines){
+    const h=l.match(/^#+\s*(.+)$/);if(h){grp={id:nid(),t:h[1].slice(0,40),done:false,ch:[]};out.push(grp);continue}
+    if(auto){let m=l.match(CT);if(m&&grp){grp.ch.push(mk(`${m[1]} ${m[3]} (${m[2]})`.slice(0,40)));continue}
+      m=l.match(CH);if(m){const gt=`Chapter ${m[2]} ${m[3]}`.slice(0,40);if(!grp||grp.t!==gt){grp={id:nid(),t:gt,done:false,ch:[]};out.push(grp)}grp.ch.push(mk(`${m[1]} ${m[4]}`.slice(0,40)));continue}}
+    const x=mk(l.slice(0,40));if(grp)grp.ch.push(x);else out.push(x)}
+  if(out.flatMap(leaves).length>400)return{err:'한 번에 400개까지 만들 수 있어요.'};
+  return{nodes:out.map(n=>hasCh(n)?n:{id:n.id,t:n.t,done:false}),par:false};
 }
 function gPaint(){
   $('gWho').innerHTML=Object.entries(KIDS).map(([id,k])=>`<button type="button" style="${k.v}" data-kid="${id}" aria-pressed="${id===gKid}">${k.name}</button>`).join('');
@@ -820,8 +838,8 @@ function gPaint(){
   for(const b of $('gLines').children)b.setAttribute('aria-pressed',b.dataset.lines===gLinesM);
   const ln=gLinesV();$('gLinesWrap').hidden=ln.length<2;
   if(ln.length>1){const nm=x=>x.label||x.books.join(' → ');$('gLinesHint').textContent=gLinesM==='seq'?`${ln.map(nm).join(' 다 끝나면 → ')} 순서로 풀어요.`:`${ln.map(nm).join(', ')} 동시에 풀어요. 다음 할 일이 줄마다 하나씩 떠요.`}
-  $('gBookBox').hidden=gTplV!=='book';$('gWordBox').hidden=gTplV!=='word';
-  $('gTitle').placeholder=gTplV==='book'?'예: 에이급 수학 완독':gTplV==='word'?'예: 단어책 한 권 완독':'예: 방학 동안 책 10권 읽기';
+  $('gBookBox').hidden=gTplV!=='book';$('gWordBox').hidden=gTplV!=='word';$('gListBox').hidden=gTplV!=='custom';
+  $('gTitle').placeholder=gTplV==='book'?'예: 에이급 수학 완독':gTplV==='word'?'예: 단어책 한 권 완독':'예: EBS 수학의 자신감 5-2 완강';
   const st=$('gSteps').value.split(/[,·\/]/).map(s=>s.trim()).filter(Boolean),t1=gTracksV()[0]||['2-1','3-1'];
   $('gOrdHint').textContent=st.length>1?(gOrdV==='step'?`예: ${t1.map(b=>b+' '+st[0]).join(', ')}까지 다 풀고 나서 ${st[1]} 단계로 넘어가요.`:`예: ${t1[0]}에서 ${st.join(' → ')}까지 끝내고 다음 책으로 넘어가요.`):'';
   const bs=gBooks(),ag=/에이급/.test($('gSeries').value),key=bs.join('|')+(ag?'#A':'');
@@ -833,7 +851,7 @@ function gPaint(){
 function gPrev(){const r=gBuild();$('gPrev').textContent=r.err||!r.nodes.length?(gTplV==='custom'?'만든 다음 편집에서 해야 할 일을 넣어요.':''):`체크할 항목 ${r.nodes.flatMap(leaves).length}개가 만들어져요. 이름과 순서는 만든 뒤에 편집에서 바꿀 수 있어요.`}
 function openGoal(kid){
   gKid=kid||(who==='all'?'jg':who);gTplV='book';gOrdV='step';gLinesM='seq';gUnitV={};gUnitE={};gBookKey='-';
-  for(const id of['gTitle','gSeries','gTracks','gWBook','gTo','gDue'])$(id).value='';
+  for(const id of['gTitle','gSeries','gTracks','gWBook','gTo','gDue','gItems'])$(id).value='';
   $('gSteps').value='B스텝, A스텝';$('gUnitName').value='Day';$('gFrom').value='1';$('gGroup').checked=true;$('gErr').textContent='';
   if(S(gKid).book)$('gWBook').value=S(gKid).book;
   gPaint();$('gSheet').classList.add('open');setTimeout(()=>$('gTitle').focus(),30);
