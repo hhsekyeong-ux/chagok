@@ -382,11 +382,15 @@ span.gcar{visibility:hidden}
       <div><div class="lbl">학원·과목</div><div class="pick" id="fSubs"></div></div>
       <input id="fSub" list="subList" maxlength="24" placeholder="목록에 없으면 직접 입력" aria-label="학원·과목 직접 입력">
     </div>
+    <div id="fGoalWrap" style="display:grid;gap:12px">
+      <div><div class="lbl">목표 (집공부)</div><div class="pick" id="fGoals"></div></div>
+      <div id="fGItemsWrap" hidden><div class="lbl">할 항목 (여러 개 고를 수 있어요)</div><div class="pick" id="fGItems"></div></div>
+    </div>
     <datalist id="subList"></datalist>
-    <label><span id="fTextL">숙제 내용</span><input id="fText" maxlength="80" placeholder="예: 쎈 B단계 45~52쪽"></label>
+    <label id="fTextWrap"><span id="fTextL">숙제 내용</span><input id="fText" maxlength="80" placeholder="예: 쎈 B단계 45~52쪽"></label>
     <div class="row2">
       <label><span id="fDueL">마감일 (다음 수업)</span><input id="fDue" type="date"></label>
-      <label>메모 (선택)<input id="fMemo" maxlength="60" placeholder="예: 오답 표시"></label>
+      <label id="fMemoWrap">메모 (선택)<input id="fMemo" maxlength="60" placeholder="예: 오답 표시"></label>
     </div>
     <p class="hint" id="fHint"></p>
     <div class="rep" id="fRepWrap">
@@ -493,7 +497,7 @@ const daysTxt=a=>WORDER.filter(d=>a.includes(d)).map(d=>WD[d]).join('·');
 const tStr=s=>s.start?(s.start+(s.end?'–'+s.end:'')):'';
 const byTime=(a,b)=>String(a.start||'99').localeCompare(String(b.start||'99'));
 const isWord=h=>h.kind==='word';
-const isTask=h=>h.kind==='task'||h.kind==='word';
+const isTask=h=>h.kind==='task'||h.kind==='word'||h.kind==='goal';
 const num=v=>{const n=Number(v);return v===''||v==null||!Number.isFinite(n)?null:n};
 const pctOf=h=>{const t=num(h.total),c=num(h.correct);return t&&c!=null?Math.round(c/t*100):null};
 const okSched=o=>o&&['jg','js'].every(k=>Array.isArray(o[k])&&o[k].every(s=>s&&typeof s.sub==='string'&&Array.isArray(s.days)&&s.days.every(d=>Number.isInteger(d)&&d>=0&&d<7)&&['start','end','teacher','book','from'].every(f=>s[f]==null||typeof s[f]==='string')));
@@ -557,6 +561,7 @@ function dueTxt(due,tk){
   return[tk?md(due):'D-'+n,''];
 }
 function row(h,noDue){
+  if(h.kind==='goal')return goalRow(h,noDue);
   const tk=isTask(h),wd=isWord(h),[dl,dc]=dueTxt(h.due,tk),p=wd?pctOf(h):null;
   const bits=[`<b>${wd?'단어 테스트':tk?'할 일':esc(h.sub)}</b>`];
   if(!noDue)bits.push(h.done?md(h.due):`<span class="${dc}">${dl}</span>`);
@@ -568,8 +573,14 @@ function row(h,noDue){
 const order=(a,b)=>a.due.localeCompare(b.due)||(isTask(b)-isTask(a))||String(a.sub).localeCompare(String(b.sub));
 
 /* ---------- 숙제 tab ---------- */
+/* goal items that have a date show up here like 할 일 (read-only copies; the goal is the source) */
+function goalRows(kid){return goals.filter(g=>g.kid===kid).flatMap(g=>walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&x.n.due).map(({n,path})=>({id:'g:'+g.id+':'+n.id,kid,kind:'goal',due:n.due,done:!!n.done,doneAt:n.doneAt||null,text:n.t,sub:'',_g:g,_n:n,_p:path})))}
+function goalRow(h,noDue){
+  const [dl,dc]=dueTxt(h.due,true),g=h._g,n=h._n;
+  return `<li class="row task${h.done?' done':''}" style="${KIDS[h.kid].v}"><button class="chk" type="button" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="${h.done}" aria-label="${esc(n.t)} 완료"><span>${CHK}</span></button><button class="main" type="button" data-grec="${g.id}" data-n="${n.id}"><span class="tt">${esc(n.t)}</span><span class="st"><b>🎯 ${esc(g.title)}</b>${noDue?'':h.done?' · '+md(h.due):` · <span class="${dc}">${dl}</span>`}${h._p.length?' · '+esc(h._p.slice(-2).join(' › ')):''}</span></button>${recBadge(n)}</li>`;
+}
 function hero(kid){
-  const k=KIDS[kid],t=today(),mine=items.filter(h=>h.kid===kid),open=mine.filter(h=>!h.done);
+  const k=KIDS[kid],t=today(),mine=items.filter(h=>h.kid===kid).concat(goalRows(kid)),open=mine.filter(h=>!h.done);
   const hw=open.filter(h=>!isTask(h)&&h.due<=t).length,late=open.filter(h=>h.due<t).length,tk=open.filter(h=>isTask(h)&&h.due<=t).length;
   const due=mine.filter(h=>h.due===t||(h.due<t&&(!h.done||(h.doneAt&&ymd(new Date(h.doneAt))===t)))),dn=due.filter(h=>h.done).length,p=due.length?Math.round(dn/due.length*100):0;
   let d=new Date(),lab='오늘 수업';
@@ -584,7 +595,7 @@ function hero(kid){
   </section>`;
 }
 function homeCol(kid){
-  const t=today(),mine=items.filter(h=>h.kid===kid),open=mine.filter(h=>!h.done);
+  const t=today(),mine=items.filter(h=>h.kid===kid).concat(goalRows(kid)),open=mine.filter(h=>!h.done);
   const now=open.filter(h=>h.due<=t).sort(order),limit=ymd(add(new Date(),7));
   const up=open.filter(h=>h.due>t&&(!isTask(h)||h.due<=limit)).sort(order);
   let html=hero(kid)+`<h2 class="sh"><span>오늘<small>${now.length}</small></span></h2><ul class="card">${now.length?now.map(h=>row(h)).join(''):'<p class="empty">오늘 할 것을 모두 끝냈어요.</p>'}</ul>`;
@@ -950,8 +961,25 @@ function fPaint(){
   const extra=editId&&fSubSel&&!fromS.some(x=>x[0]===fSubSel)?[[fSubSel,'']]:[];
   $('fSubs').innerHTML=fromS.concat(extra).map(([s,d])=>`<button type="button" data-sub="${esc(s)}" aria-pressed="${s===fSubSel}">${esc(s)}${d?`<small>${d}</small>`:''}</button>`).join('');
   $('fDays').innerHTML=WORDER.map(i=>`<button type="button" data-wd="${i}" aria-pressed="${repDays.has(i)}">${WD[i]}</button>`).join('');
+  /* 목표 chips: pick a goal, then its next items; saving gives those items this date */
+  const gs=editId?[]:goals.filter(g=>g.kid===fKid&&gLeaves(g).some(n=>!n.done));
+  $('fGoalWrap').hidden=!gs.length;
+  $('fGoals').innerHTML=gs.map(g=>`<button type="button" data-fgoal="${g.id}" aria-pressed="${g.id===fGoal}">🎯 ${esc(g.title)}</button>`).join('');
+  const g=fGoal&&goals.find(x=>x.id===fGoal),gm=!!g;
+  $('fGItemsWrap').hidden=!gm;
+  if(gm){const L=walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&!x.n.done).slice(0,12);$('fGItems').innerHTML=L.map(({n,path})=>`<button type="button" data-fgi="${n.id}" aria-pressed="${fGItems.has(n.id)}">${esc(n.t)}<small>${esc(path.slice(-2).join(' › '))}${n.due?' · '+md(n.due):''}</small></button>`).join('')}
+  if(gm)for(const b of $('fSubs').children)b.setAttribute('aria-pressed','false');
+  $('fSub').hidden=gm;$('fTextWrap').hidden=gm;$('fMemoWrap').hidden=gm;$('fRepWrap').hidden=gm||!!editId;
+  if(gm){$('fTitle').textContent='목표 할 일 날짜 넣기';$('fDueL').textContent='할 날짜'}
+}
+let fGoal=null,fGItems=new Set();
+function pickGoal(gid){
+  if(fGoal===gid){fGoal=null;fGItems=new Set();$('fHint').textContent='';fPaint();return}
+  fGoal=gid;fSubSel='';$('fSub').value='';const g=goals.find(x=>x.id===gid);const f=g&&walk(g.nodes,[]).find(x=>!hasCh(x.n)&&!x.n.done);fGItems=new Set(f?[f.n.id]:[]);
+  $('fHint').textContent='고른 항목에 날짜가 들어가요. 숙제 탭과 주간 일정에 떠요.';fPaint();
 }
 function pickSub(sub){
+  fGoal=null;fGItems=new Set();
   fSubSel=sub;$('fSub').value=sub;
   const s=sched[fKid].find(x=>x.sub===sub);
   if(s&&!editId){const n=nextClass(fKid,sub);let t='';if(n){$('fDue').value=n;t=`다음 ${sub} 수업 ${md(n)}을 마감일로 넣었어요.`}if(s.book)t+=(t?' ':'')+`교재: ${s.book}`;$('fHint').textContent=t;repDays=new Set(s.days)}
@@ -959,14 +987,16 @@ function pickSub(sub){
   fPaint();
 }
 function openForm(h,pre){
-  editId=h?h.id:null;fKid=h?h.kid:(pre&&pre.kid)||(who==='all'?'jg':who);fSubSel=h?h.sub:'';repDays=new Set();fKindV=h&&isTask(h)?'task':'hw';
+  editId=h?h.id:null;fKid=h?h.kid:(pre&&pre.kid)||(who==='all'?'jg':who);fSubSel=h?h.sub:'';repDays=new Set();fKindV=h&&isTask(h)?'task':'hw';fGoal=null;fGItems=new Set();
   $('fSub').value=h?h.sub:'';$('fText').value=h?h.text:'';$('fHint').textContent='';$('fErr').textContent='';
   $('fDue').value=h?h.due:today();$('fMemo').value=h?(h.memo||''):'';$('fRep').checked=false;$('fRepBox').hidden=true;
   $('fRepWrap').hidden=!!h;$('fDel').hidden=!h;fPaint();if(pre&&pre.sub)pickSub(pre.sub);if(pre&&pre.due){$('fDue').value=pre.due;$('fHint').textContent=`${md(pre.due)} 마감으로 넣어요.`}
   $('sheet').classList.add('open');if(!h)setTimeout(()=>$('fText').focus(),30);
 }
 const closeForm=()=>$('sheet').classList.remove('open');
-$('fWho').onclick=e=>{const b=e.target.closest('[data-kid]');if(b&&b.dataset.kid!==fKid){fKid=b.dataset.kid;fSubSel='';$('fSub').value='';$('fHint').textContent='';fPaint()}};
+$('fGoals').onclick=e=>{const b=e.target.closest('[data-fgoal]');if(b)pickGoal(b.dataset.fgoal)};
+$('fGItems').onclick=e=>{const b=e.target.closest('[data-fgi]');if(b){const i=b.dataset.fgi;fGItems.has(i)?fGItems.delete(i):fGItems.add(i);fPaint()}};
+$('fWho').onclick=e=>{const b=e.target.closest('[data-kid]');if(b&&b.dataset.kid!==fKid){fKid=b.dataset.kid;fGoal=null;fGItems=new Set();fSubSel='';$('fSub').value='';$('fHint').textContent='';fPaint()}};
 $('fKind').onclick=e=>{const b=e.target.closest('[data-kind]');if(b){fKindV=b.dataset.kind;$('fHint').textContent='';fPaint()}};
 $('fSubs').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)pickSub(b.dataset.sub)};
 $('fSub').oninput=()=>{fSubSel=$('fSub').value.trim();fPaint()};
@@ -977,6 +1007,8 @@ $('sheet').onclick=e=>{if(e.target===$('sheet'))closeForm()};
 $('fDel').onclick=async()=>{const h=items.find(x=>x.id===editId);if(!h)return;closeForm();try{await drop(h.id);toast(`"${h.text}" 지웠어요`,()=>put(h.id,strip(h)))}catch(e){fail(e)}};
 $('f').onsubmit=async e=>{
   e.preventDefault();
+  if(fGoal){const ids=[...fGItems],due=$('fDue').value,gid=fGoal;if(!ids.length||!due){$('fErr').textContent='할 항목과 날짜를 골라 주세요.';return}
+    closeForm();mutGoal(gid,g=>{for(const id of ids){const r=findNode(g.nodes,id);if(r)r.n.due=due}return `${md(due)}에 할 일 ${ids.length}개를 넣었어요`});return}
   const tk=fKindV==='task',sub=tk?'':$('fSub').value.trim(),text=$('fText').value.trim(),due=$('fDue').value,memo=$('fMemo').value.trim();
   if(!text||!due||(!tk&&!sub)){$('fErr').textContent=tk?'할 일과 날짜를 채워 주세요.':'학원·과목, 숙제 내용, 마감일을 채워 주세요.';return}
   const base={kid:fKid,kind:fKindV,sub,text,memo,done:false};
