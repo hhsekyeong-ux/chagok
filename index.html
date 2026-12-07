@@ -334,6 +334,8 @@ span.gcar{visibility:hidden}
 .gdue.late{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
 .gday{margin-left:4px;font-size:.85em;font-weight:700;color:var(--soft);white-space:nowrap}
 .gnd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 6px 62px;font-size:13px;font-weight:700;color:var(--soft)}
+.pick.gemo{flex-wrap:wrap;gap:6px}
+.pick.gemo button{min-width:44px;padding:0 6px;font-size:20px}
 .gnx{width:36px;height:36px;border:0;border-radius:9px;background:var(--fill);color:var(--soft);font-size:15px}
 .gnd input{min-height:36px;max-width:170px;font-size:14px;padding:0 8px}
 .gwb{display:flex;align-items:center;justify-content:space-between;gap:10px;background:color-mix(in srgb,var(--c) 10%,var(--card));border-radius:14px;padding:12px}
@@ -591,7 +593,7 @@ function goalRows(kid){return goals.filter(g=>g.kid===kid).flatMap(g=>walk(g.nod
   return {id:'g:'+g.id+':'+n.id,kid,kind:'goal',due,done:!!n.done,doneAt:n.doneAt||null,text:n.t,sub:'',_g:g,_n:n,_p:path,_lab:n.done?'':dayLab(n,due)}}))}
 function goalRow(h,noDue){
   const [dl,dc]=dueTxt(h.due,true),g=h._g,n=h._n;
-  return `<li class="row task${h.done?' done':''}" style="${KIDS[h.kid].v}"><button class="chk" type="button" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="${h.done}" aria-label="${esc(n.t)} 완료"><span>${CHK}</span></button><button class="main" type="button" data-grec="${g.id}" data-n="${n.id}"><span class="tt">${esc(n.t)}${h._lab?`<small class="gday">${h._lab}</small>`:''}</span><span class="st"><b>🎯 ${esc(g.title)}</b>${noDue?'':h.done?' · '+md(h.due):` · <span class="${dc}">${dl}</span>`}${h._p.length?' · '+esc(h._p.slice(-2).join(' › ')):''}</span></button>${recBadge(n)}</li>`;
+  return `<li class="row task${h.done?' done':''}" style="${KIDS[h.kid].v}"><button class="chk" type="button" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="${h.done}" aria-label="${esc(n.t)} 완료"><span>${CHK}</span></button><button class="main" type="button" data-grec="${g.id}" data-n="${n.id}"><span class="tt">${esc(n.t)}${h._lab?`<small class="gday">${h._lab}</small>`:''}</span><span class="st"><b>${gEmo(g)} ${esc(g.title)}</b>${noDue?'':h.done?' · '+md(h.due):` · <span class="${dc}">${dl}</span>`}${h._p.length?' · '+esc(h._p.slice(-2).join(' › ')):''}</span></button>${recBadge(n)}</li>`;
 }
 function hero(kid){
   const k=KIDS[kid],t=today(),mine=items.filter(h=>h.kid===kid).concat(goalRows(kid)),open=mine.filter(h=>!h.done);
@@ -639,7 +641,7 @@ function weekView(){
     if(cls.length)html+='<p class="wsec">수업</p>'+cls.map(({kid,s})=>{const k=skipKey(d,kid,s.sub),off=!!skips[k];return `<button type="button" class="wcls${off?' skip':''}" style="${KIDS[kid].v}" data-skip="${esc(k)}" data-label="${esc(md(d)+' '+KIDS[kid].name+' '+s.sub)}" aria-pressed="${off}" aria-label="${esc(KIDS[kid].name+' '+s.sub)} ${off?'결석 취소':'결석으로 표시'}"><i class="wdot"></i>${s.start?`<em>${esc(s.start)}</em>`:''}<span>${esc(s.sub)}${two?` <small>${esc(KIDS[kid].name)}</small>`:''}</span>${off?'<span class="abs">결석</span>':''}</button>`}).join('');
     if(words.length)html+=`<p class="wsec amber">${BOOK}단어 테스트</p>`+words.map(h=>{const [lab,cl]=wstat(h);return `<button type="button" class="wcard word" data-act="word" data-id="${esc(h.id)}" style="${KIDS[h.kid].v}"><span class="wtop"><b>${two?esc(KIDS[h.kid].name):'단어'}</b><span class="wst ${cl}">${lab}</span></span><span class="wtxt">${esc(h.text||'단어 테스트')}</span></button>`}).join('');
     if(hws.length)html+='<p class="wsec">숙제 마감</p>'+hws.map(h=>`<div class="wcard hw${h.done?' done':''}" style="${KIDS[h.kid].v}"><button type="button" class="wck" data-act="tick" data-id="${esc(h.id)}" aria-pressed="${!!h.done}" aria-label="${esc(h.text)} 완료">${CHK}</button><button type="button" class="wbody" data-act="edit" data-id="${esc(h.id)}"><span class="wtop">${two?`<b>${esc(KIDS[h.kid].name)}</b> · `:''}${isTask(h)?'할 일':esc(h.sub)}</span><span class="wtxt">${esc(h.text)}</span></button></div>`).join('');
-    if(gis.length)html+='<p class="wsec">목표</p>'+gis.map(({g,n,path})=>`<div class="wcard hw${n.done?' done':''}" style="${KIDS[g.kid].v}"><button type="button" class="wck" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="${!!n.done}" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="wbody" data-grec="${g.id}" data-n="${n.id}"><span class="wtop">${two?`<b>${esc(KIDS[g.kid].name)}</b> · `:''}${esc(g.title)}</span><span class="wtxt">${esc(path.slice(-1).concat(n.t).join(' › '))}${spanDays(n)>1?`<small class="gday">${dayLab(n,d)}</small>`:''}</span></button></div>`).join('');
+    if(gis.length)html+='<p class="wsec">목표</p>'+gis.map(({g,n,path})=>`<div class="wcard hw${n.done?' done':''}" style="${KIDS[g.kid].v}"><button type="button" class="wck" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="${!!n.done}" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="wbody" data-grec="${g.id}" data-n="${n.id}"><span class="wtop">${two?`<b>${esc(KIDS[g.kid].name)}</b> · `:''}${gEmo(g)} ${esc(g.title)}</span><span class="wtxt">${esc(path.slice(-1).concat(n.t).join(' › '))}${spanDays(n)>1?`<small class="gday">${dayLab(n,d)}</small>`:''}</span></button></div>`).join('');
     html+='</div></section>';
   }
   return html+'</div>';
@@ -679,6 +681,18 @@ function goalsCol(kid){
   if(!gs.length)html+='<div class="card" style="margin-bottom:14px"><p class="empty">책 한 권 완독처럼 오래 걸리는 목표를 만들어요. 해야 할 일을 단계별로 나눠 하나씩 체크해요.</p></div>';
   return html+`<div class="ggrid${wideGoals()?' w2':''}">${gs.map(goalCard).join('')}</div>`;
 }
+/* each goal has its own emoji: picked in edit mode, otherwise guessed from the goal */
+const GEMO=['🧮','📘','📗','📕','🔤','🎧','📖','✏️','🌱','⭐','🚀','🏃'];
+function gEmo(g){
+  if(g.emo)return g.emo;
+  const t=g.title||'';
+  if(isWG(g))return '🔤';
+  if(/수학|에이급|쎈|개념/.test(t))return '🧮';
+  if(/EBS|강의|인강|강좌/i.test(t))return '🎧';
+  if(/문법|그래머|grammar|천일문/i.test(t))return '📗';
+  if(/독서|책|읽기/.test(t))return '📖';
+  let s=0;for(const c of g.id)s=(s*31+c.charCodeAt(0))>>>0;return GEMO[1+s%(GEMO.length-1)];
+}
 function goalCard(g){
   const L=gLeaves(g),d=L.filter(x=>x.done).length,rest=L.length-d,p=L.length?Math.round(d/L.length*100):0,ed=gEdit===g.id;
   const meta=[];
@@ -686,8 +700,8 @@ function goalCard(g){
   if(L.length)meta.push(`남은 것 ${rest}개`);
   const gr=rate(L);if(gr!=null)meta.push(`정답률 ${gr}%`);
   let h=`<section class="goal" style="${KIDS[g.kid].v}">`;
-  if(ed)h+=`<div class="gedit"><div><div class="lbl">누구 목표</div><div class="pick who">${Object.entries(KIDS).map(([id,k])=>`<button type="button" style="${k.v}" data-gkid="${id}" data-gid="${g.id}" aria-pressed="${id===g.kid}">${esc(k.name)}</button>`).join('')}</div></div><label>목표 이름<input id="gt-${g.id}" data-gtitle="${g.id}" value="${esc(g.title)}" maxlength="40"></label><label>목표일 (선택)<input type="date" id="gd-${g.id}" data-gdue="${g.id}" value="${esc(g.due||'')}"></label></div>`;
-  else h+=`<div class="ghd"><div><h3>${esc(g.title)}</h3>${meta.length?`<div class="gmeta">${meta.join(' · ')}</div>`:''}</div><div style="display:flex;align-items:center;gap:6px"><span class="gpct">${p}%<small>${d}/${L.length}</small></span><button type="button" class="link" data-act="editGoal" data-gid="${g.id}">편집</button></div></div>`;
+  if(ed)h+=`<div class="gedit"><div><div class="lbl">누구 목표</div><div class="pick who">${Object.entries(KIDS).map(([id,k])=>`<button type="button" style="${k.v}" data-gkid="${id}" data-gid="${g.id}" aria-pressed="${id===g.kid}">${esc(k.name)}</button>`).join('')}</div></div><div><div class="lbl">이모지</div><div class="pick gemo">${GEMO.map(e=>`<button type="button" data-gemo="${g.id}" data-e="${e}" aria-pressed="${e===gEmo(g)}" aria-label="이모지 ${e}">${e}</button>`).join('')}</div></div><label>목표 이름<input id="gt-${g.id}" data-gtitle="${g.id}" value="${esc(g.title)}" maxlength="40"></label><label>목표일 (선택)<input type="date" id="gd-${g.id}" data-gdue="${g.id}" value="${esc(g.due||'')}"></label></div>`;
+  else h+=`<div class="ghd"><div><h3>${gEmo(g)} ${esc(g.title)}</h3>${meta.length?`<div class="gmeta">${meta.join(' · ')}</div>`:''}</div><div style="display:flex;align-items:center;gap:6px"><span class="gpct">${p}%<small>${d}/${L.length}</small></span><button type="button" class="link" data-act="editGoal" data-gid="${g.id}">편집</button></div></div>`;
   if(L.length)h+=`<div class="gpb" role="img" aria-label="진행 ${p}%"><i style="width:${p}%"></i></div>`;
   if(!ed&&L.length){
     const roots=g.par?g.nodes.filter(hasCh):[];
@@ -807,6 +821,7 @@ function goalClick(b){
   if(b.dataset.gtog){const k=b.dataset.gtog;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);saveOpen();render();return true}
   if(b.dataset.gtick){tickNode(b.dataset.gtick,b.dataset.n);return true}
   if(b.dataset.gnx){clearDates(b.dataset.gnx,b.dataset.n);return true}
+  if(b.dataset.gemo){const e=b.dataset.e;mutGoal(b.dataset.gemo,g=>{if(g.emo===e)return false;g.emo=e;return null});return true}
   if(b.dataset.gadd){const gid=b.dataset.gadd,pid=b.dataset.n,c={id:nid(),t:'새 항목',done:false};
     gFocus='gi-'+gid+'-'+c.id;
     mutGoal(gid,g=>{if(!pid){g.nodes.push(c);return null}const r=findNode(g.nodes,pid);if(!r)return false;r.n.ch=(r.n.ch||[]).concat(c);gOpen.add(gid+'/'+pid);saveOpen();return null});return true}
@@ -985,7 +1000,7 @@ function fPaint(){
   /* 목표 chips: pick a goal, then its next items; saving gives those items this date */
   const gs=editId?[]:goals.filter(g=>g.kid===fKid&&gLeaves(g).some(n=>!n.done));
   $('fGoalWrap').hidden=!gs.length;
-  $('fGoals').innerHTML=gs.map(g=>`<button type="button" data-fgoal="${g.id}" aria-pressed="${g.id===fGoal}">🎯 ${esc(g.title)}</button>`).join('');
+  $('fGoals').innerHTML=gs.map(g=>`<button type="button" data-fgoal="${g.id}" aria-pressed="${g.id===fGoal}">${gEmo(g)} ${esc(g.title)}</button>`).join('');
   const g=fGoal&&goals.find(x=>x.id===fGoal),gm=!!g;
   $('fGItemsWrap').hidden=!gm;
   if(gm){const L=walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&!x.n.done).slice(0,12);$('fGItems').innerHTML=L.map(({n,path})=>`<button type="button" data-fgi="${n.id}" aria-pressed="${fGItems.has(n.id)}">${esc(n.t)}<small>${esc(path.slice(-2).join(' › '))}${n.due?' · '+md(n.due):''}</small></button>`).join('')}
