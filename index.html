@@ -451,7 +451,8 @@ span.gcar{visibility:hidden}
     <p class="hint" id="rHint" style="margin:-8px 0 0"></p>
     <div class="row2"><label>할 날짜 (계획)<input id="rDue" type="date"></label><label>끝나는 날 (여러 날이면)<input id="rEnd" type="date"></label></div>
     <button type="button" class="link" id="rNoDate" style="justify-self:start;margin-top:-8px">날짜 빼기 (일정에서 없애기)</button>
-    <label>푼 날짜<input id="rDate" type="date"></label>
+    <label>푼 날짜 (모르면 비워 두세요)<input id="rDate" type="date"></label>
+    <button type="button" class="link" id="rNoSolved" style="justify-self:start;margin-top:-8px">푼 날짜 비우기</button>
     <label>메모 (선택)<input id="rMemo" maxlength="80" placeholder="예: 서술형 약함"></label>
     <label class="ck"><input id="rDone" type="checkbox"><span id="rDoneL">이 단원 끝냈어요</span></label>
     <p class="err" id="rErr"></p>
@@ -783,7 +784,7 @@ function openRec(gid,id){
   $('rWrong').placeholder=rWG?'예: receive: 받다\nseparate: 분리하다':'예: 3, 7, 12~15';
   $('rHint').textContent=rWG?'한 줄에 하나씩(또는 쉼표로) 적어요. 뜻은 "단어: 뜻"처럼 붙이면 누적 테스트에 같이 나와요. 틀린 단어 수만큼 맞은 개수를 계산해요.':'틀린 번호를 넣으면 맞은 개수를 알아서 계산해요.';
   $('rDoneL').textContent=rWG?'이 Day 끝냈어요':'이 단원 끝냈어요';
-  $('rTotal').value=r.total??'';$('rCorrect').value=r.correct??'';$('rWrong').value=r.wrong||'';$('rDate').value=r.date||today();$('rMemo').value=r.memo||'';$('rDue').value=w.n.due||'';$('rEnd').value=w.n.end||'';$('rNoDate').hidden=!w.n.due;
+  $('rTotal').value=r.total??'';$('rCorrect').value=r.correct??'';$('rWrong').value=r.wrong||'';$('rDate').value=w.n.rec?(r.date||''):today();$('rMemo').value=r.memo||'';$('rDue').value=w.n.due||'';$('rEnd').value=w.n.end||'';$('rNoDate').hidden=!w.n.due;
   $('rDone').checked=!!w.n.done;$('rDel').hidden=!w.n.rec;$('rErr').textContent='';
   rPaint();$('rSheet').classList.add('open');setTimeout(()=>$('rTotal').focus(),30);
 }
@@ -797,6 +798,7 @@ $('rCancel').onclick=closeRec;
 $('rSheet').onclick=e=>{if(e.target===$('rSheet'))closeRec()};
 $('rDel').onclick=()=>{const gid=rG,id=rN;closeRec();mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r||!r.n.rec)return false;delete r.n.rec;return `${r.n.t} 기록을 지웠어요`})};
 /* phones can't always empty a date box, so taking an item off the calendar is its own button */
+$('rNoSolved').onclick=()=>{$('rDate').value=''};
 $('rNoDate').onclick=()=>{const gid=rG,id=rN;closeRec();clearDates(gid,id)};
 function clearDates(gid,id){mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r||!r.n.due)return false;const was=[r.n.due,r.n.end];setDates(r.n,'','');
   toast(`${r.n.t} 날짜를 뺐어요`,()=>mutGoal(gid,g2=>{const x=findNode(g2.nodes,id);if(!x)return false;setDates(x.n,was[0],was[1]);return null}));return null})}
@@ -810,7 +812,7 @@ $('rf').onsubmit=e=>{
   if(c!=null&&c>t){$('rErr').textContent='맞은 개수가 문제 수보다 많아요.';return}
   const gid=rG,id=rN;closeRec();
   mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r)return false;const n=r.n;
-    const rec={date:date||today()};if(t!=null)rec.total=t;if(c!=null)rec.correct=c;if(wr)rec.wrong=wr;if(memo)rec.memo=memo;
+    const rec={};if(date)rec.date=date;if(t!=null)rec.total=t;if(c!=null)rec.correct=c;if(wr)rec.wrong=wr;if(memo)rec.memo=memo;
     if(t!=null||c!=null||wr||memo)n.rec=rec;else delete n.rec;
     setDates(n,due,end);
     if(done!==!!n.done){n.done=done;n.doneAt=done?Date.now():null}
