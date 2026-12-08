@@ -612,12 +612,14 @@ function hero(kid){
 }
 function homeCol(kid){
   const t=today(),mine=items.filter(h=>h.kid===kid).concat(goalRows(kid)),open=mine.filter(h=>!h.done);
-  const now=open.filter(h=>h.due<=t).sort(order),limit=ymd(add(new Date(),7));
-  const up=open.filter(h=>h.due>t&&(!isTask(h)||h.due<=limit)).sort(order);
+  const now=open.filter(h=>h.due<=t).sort(order);
+  /* 다가오는 것: only the next day that has something (tomorrow, or the first day after it) */
+  const later=open.filter(h=>h.due>t),next=later.reduce((m,h)=>!m||h.due<m?h.due:m,'');
+  const up=later.filter(h=>h.due===next).sort(order);
   let html=hero(kid)+`<h2 class="sh"><span>오늘<small>${now.length}</small></span></h2><ul class="card">${now.length?now.map(h=>row(h)).join(''):'<p class="empty">오늘 할 것을 모두 끝냈어요.</p>'}</ul>`;
   html+=`<h2 class="sh"><span>다가오는 것<small>${up.length}</small></span></h2><ul class="card">`;
   if(up.length){let last='';for(const h of up){if(h.due!==last){last=h.due;const n=Math.round((parse(h.due)-parse(t))/864e5);html+=`<li class="dh">${n===1?'내일 · ':''}${md(h.due)}</li>`}html+=row(h,true)}}
-  else html+='<p class="empty">앞으로 일주일은 비어 있어요.</p>';
+  else html+='<p class="empty">앞으로 잡힌 일정이 없어요.</p>';
   html+='</ul>';
   const d=mine.filter(h=>h.done&&!isWord(h)).sort((a,b)=>b.due.localeCompare(a.due));
   if(d.length)html+=`<h2 class="sh"><span>완료<small>${d.length}</small></span><button class="link" type="button" data-act="toggleDone" data-kid="${kid}">${showDone[kid]?'접기':'보기'}</button></h2>${showDone[kid]?`<ul class="card">${d.slice(0,40).map(h=>row(h)).join('')}</ul>`:''}`;
