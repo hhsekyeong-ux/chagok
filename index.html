@@ -431,7 +431,7 @@ span.gcar{visibility:hidden}
     <div id="gWordBox" style="display:grid;gap:14px">
       <label>단어책 이름<input id="gWBook" maxlength="40" placeholder="예: 워드마스터 중등 고난도"></label>
       <div class="row3"><label>단위<input id="gUnitName" maxlength="10" value="Day"></label><label>시작<input id="gFrom" type="number" inputmode="numeric" min="0" max="999" value="1"></label><label>끝<input id="gTo" type="number" inputmode="numeric" min="1" max="999" placeholder="40"></label></div>
-      <label class="ck"><input id="gGroup" type="checkbox" checked>10개씩 묶어서 보기</label>
+      <label class="ck"><input id="gGroup" type="checkbox">10개씩 묶어서 보기</label>
     </div>
     <label>목표일 (선택)<input id="gDue" type="date"></label>
     <p class="hint" id="gPrev"></p>
@@ -716,7 +716,7 @@ function goalCard(g){
     const rs=walk(g.nodes,[]).filter(x=>x.n.rec&&!hasCh(x.n)).sort((a,b)=>String(b.n.rec.date||'').localeCompare(String(a.n.rec.date||''))),rk=g.id+'/#rec',ro=gOpen.has(rk);
     if(rs.length)h+=`<div class="grec"><button type="button" data-gtog="${esc(rk)}" aria-expanded="${ro}"><span>${wg?'Day 기록 · 틀린 단어 모아 보기':'단원 기록 · 틀린 번호 모아 보기'} <small class="gc">${rs.length}개</small></span><span class="gc">${ro?'접기':'보기'}</span></button>${ro?`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}</span>${r.wrong?`<span class="w">${wg?'틀린 단어 '+esc(wordItems(r.wrong).map(x=>x.m?x.w+'('+x.m+')':x.w).join(', ')):'틀린 번호 '+esc(r.wrong)}</span>`:''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`:''}</div>`;
   }
-  if(ed)h+=`<div class="gacts"><button type="button" class="btn" data-gadd="${g.id}" data-n="">+ 항목 추가</button><button type="button" class="btn danger" data-act="delGoal" data-gid="${g.id}" style="margin:0">목표 지우기</button><button type="button" class="btn main2" data-act="doneEdit">편집 끝</button></div>`;
+  if(ed)h+=`<div class="gacts"><button type="button" class="btn" data-gadd="${g.id}" data-n="">+ 항목 추가</button>${isWG(g)&&g.nodes.some(hasCh)?`<button type="button" class="btn" data-gflat="${g.id}">묶음 풀어 한 줄로</button>`:''}<button type="button" class="btn danger" data-act="delGoal" data-gid="${g.id}" style="margin:0">목표 지우기</button><button type="button" class="btn main2" data-act="doneEdit">편집 끝</button></div>`;
   return h+'</section>';
 }
 function nodeHtml(g,n,ed){
@@ -821,6 +821,8 @@ function goalClick(b){
   if(b.dataset.gtog){const k=b.dataset.gtog;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);saveOpen();render();return true}
   if(b.dataset.gtick){tickNode(b.dataset.gtick,b.dataset.n);return true}
   if(b.dataset.gnx){clearDates(b.dataset.gnx,b.dataset.n);return true}
+  /* word book grouped by 10 → plain Day 1, Day 2, … list; records, dates and checks stay on each day */
+  if(b.dataset.gflat){mutGoal(b.dataset.gflat,g=>{const L=walk(g.nodes,[]).filter(x=>!hasCh(x.n)).map(x=>x.n);if(L.length===g.nodes.length)return false;g.nodes=L;return `묶음을 풀어 ${L.length}개를 한 줄로 놓았어요`});return true}
   if(b.dataset.gemo){const e=b.dataset.e;mutGoal(b.dataset.gemo,g=>{if(g.emo===e)return false;g.emo=e;return null});return true}
   if(b.dataset.gadd){const gid=b.dataset.gadd,pid=b.dataset.n,c={id:nid(),t:'새 항목',done:false};
     gFocus='gi-'+gid+'-'+c.id;
@@ -899,7 +901,7 @@ function gPrev(){const r=gBuild();$('gPrev').textContent=r.err||!r.nodes.length?
 function openGoal(kid){
   gKid=kid||(who==='all'?'jg':who);gTplV='book';gOrdV='step';gLinesM='seq';gUnitV={};gUnitE={};gBookKey='-';
   for(const id of['gTitle','gSeries','gTracks','gWBook','gTo','gDue','gItems'])$(id).value='';
-  $('gSteps').value='B스텝, A스텝';$('gUnitName').value='Day';$('gFrom').value='1';$('gGroup').checked=true;$('gErr').textContent='';
+  $('gSteps').value='B스텝, A스텝';$('gUnitName').value='Day';$('gFrom').value='1';$('gGroup').checked=false;$('gErr').textContent='';
   if(S(gKid).book)$('gWBook').value=S(gKid).book;
   gPaint();$('gSheet').classList.add('open');setTimeout(()=>$('gTitle').focus(),30);
 }
