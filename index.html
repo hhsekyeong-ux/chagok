@@ -253,6 +253,12 @@ input:focus,textarea:focus{border-color:color-mix(in srgb,var(--ink) 25%,transpa
 .wcls .abs{margin-left:auto;flex:none;font-size:11px;font-weight:800;color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent);border-radius:99px;padding:0 7px}
 .wdot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--c);align-self:center}
 .wcls.skip .wdot{background:var(--line)}
+.slist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.slist li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--fill);font-size:15px}
+.slist li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.slist li button{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--soft)}
+.qs.sq b{font-size:16px;margin-left:4px}
+.wstudy{display:block;width:100%;margin:0 0 6px;padding:5px 8px;border:0;border-radius:9px;background:var(--fill);font-size:12px;font-weight:700;text-align:left;color:var(--ink)}
 .whint{margin:-4px 4px 10px;font-size:13px;color:var(--soft)}
 .wcard{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 9px;background:var(--card);font:inherit;color:inherit}
 .wcard.word{flex-direction:column;gap:2px;background:light-dark(#fffbeb,#29240f);border-color:light-dark(#fde68a,#4a3f1c);cursor:pointer}
@@ -468,6 +474,19 @@ span.gcar{visibility:hidden}
     <div class="acts"><button type="button" class="btn" id="qCancel">닫기</button><button type="submit" class="btn main2" id="qSave">결과 저장</button></div>
   </form>
 </div>
+<div class="sheet" id="sSheet">
+  <form class="panel" id="sf" novalidate>
+    <div><h2 id="sTitle" style="margin:0">공부 시간</h2><p class="hint" id="sSub" style="margin:4px 0 0"></p></div>
+    <label>날짜<input id="sDate" type="date"></label>
+    <div><div class="lbl">무엇을 했나요 (선택)</div><div class="pick" id="sWhat"></div><input id="sText" maxlength="40" placeholder="직접 적기 (예: 수학 오답 정리)" style="margin-top:8px"></div>
+    <div><div class="lbl">공부한 시간</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label>시간<input id="sH" type="number" inputmode="numeric" min="0" max="16" placeholder="0"></label><label>분<input id="sM" type="number" inputmode="numeric" min="0" max="999" placeholder="30"></label></div>
+      <div class="pick" id="sQuick" style="margin-top:10px"><button type="button" data-sq="10">+10분</button><button type="button" data-sq="20">+20분</button><button type="button" data-sq="30">+30분</button><button type="button" data-sq="60">+1시간</button></div></div>
+    <p class="err" id="sErr"></p>
+    <div class="acts"><button type="button" class="btn" id="sTimerBtn"></button><button type="button" class="btn" id="sCancel">닫기</button><button type="submit" class="btn main2">저장</button></div>
+    <div id="sList"></div>
+  </form>
+</div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo">되돌리기</button></div>
 
 <div class="login" id="login" hidden>
@@ -586,6 +605,67 @@ function row(h,noDue){
 }
 const order=(a,b)=>a.due.localeCompare(b.due)||(isTask(b)-isTask(a))||String(a.sub).localeCompare(String(b.sub));
 
+/* ---------- 공부 시간 ----------
+   one doc per child per month (cfg/study-jg-2026-12) holding entries {id,d,m,w,at} */
+let study=[],studyColl=null;const STK='hw-study',TMK='hw-timer';
+const okStudy=s=>s&&typeof s.id==='string'&&s.kid in KIDS&&Array.isArray(s.e);
+const sEnt=(kid,f)=>study.filter(s=>s.kid===kid).flatMap(s=>s.e).filter(f);
+const studyMin=(kid,a,z=a)=>sEnt(kid,e=>e.d>=a&&e.d<=z).reduce((t,e)=>t+(+e.m||0),0);
+const hm=m=>m<60?`${m}분`:`${Math.floor(m/60)}시간${m%60?' '+m%60+'분':''}`;
+function studyLocal(){try{localStorage.setItem(STK,JSON.stringify(study))}catch(e){}}
+async function putStudy(s){if(studyColl){await studyColl.set(s.id,strip(s));return}const i=study.findIndex(x=>x.id===s.id);if(i<0)study.push(clone(s));else study[i]=clone(s);studyLocal();render()}
+async function mutStudy(kid,d,fn){const id=kid+'-'+d.slice(0,7),cur=study.find(x=>x.id===id)||{id,kid,ym:d.slice(0,7),e:[]},n=clone(cur);if(fn(n)===false)return;try{await putStudy(n)}catch(e){fail(e)}}
+/* the stopwatch lives on this phone only: {kid: start time} */
+let timers={};try{timers=JSON.parse(localStorage.getItem(TMK)||'{}')||{}}catch(e){}
+const saveTimers=()=>{try{localStorage.setItem(TMK,JSON.stringify(timers))}catch(e){}};
+const runMin=kid=>timers[kid]?Math.max(1,Math.round((Date.now()-timers[kid])/60000)):0;
+setInterval(()=>{for(const el of document.querySelectorAll('[data-tmr]'))el.textContent=hm(runMin(el.dataset.tmr))},20000);
+function studyBar(kid){
+  const t=today(),m=studyMin(kid,t);
+  return `<div class="qs sq"><span>오늘 공부<b>${hm(m)}</b></span>${timers[kid]
+    ?`<button type="button" class="qc" data-act="stEnd" data-kid="${kid}">⏱ <span data-tmr="${kid}">${hm(runMin(kid))}</span> · 끝내기</button>`
+    :`<button type="button" class="qc" data-act="study" data-kid="${kid}">공부 시간 +</button><button type="button" class="qc" data-act="stStart" data-kid="${kid}">⏱ 타이머</button>`}</div>`;
+}
+let sKid='jg',sSel='',sFromTimer=false;
+function openStudy(kid,d,mins){
+  sKid=kid;sSel='';sFromTimer=!!mins;
+  $('sTitle').textContent=`${KIDS[kid].name} 공부 시간`;$('sDate').value=d||today();$('sText').value='';
+  $('sH').value=mins?Math.floor(mins/60)||'':'';$('sM').value=mins?mins%60:'';$('sErr').textContent='';
+  $('sSub').textContent=mins?`타이머로 잰 ${hm(mins)}을 넣었어요. 고쳐도 돼요.`:'';
+  sPaint();$('sSheet').classList.add('open');
+}
+function sPaint(){
+  const kid=sKid,d=$('sDate').value||today();
+  const opts=[...new Set(sched[kid].map(s=>s.sub).filter(Boolean).concat(goals.filter(g=>g.kid===kid).map(g=>gEmo(g)+' '+g.title)))];
+  $('sWhat').innerHTML=opts.map(o=>`<button type="button" data-sw="${esc(o)}" aria-pressed="${o===sSel}">${esc(o)}</button>`).join('');
+  $('sTimerBtn').textContent=timers[kid]?'타이머 버리기':'⏱ 타이머 시작';
+  const es=sEnt(kid,e=>e.d===d).sort((a,b)=>(a.at||0)-(b.at||0)),wk=monday(parse(d));
+  $('sList').innerHTML=`<div class="lbl" style="margin-top:4px">${md(d)} 기록 · 모두 ${hm(studyMin(kid,d))} <small style="font-weight:500">(이번 주 ${hm(studyMin(kid,ymd(wk),ymd(add(wk,6))))})</small></div>`
+    +(es.length?`<ul class="slist">${es.map(e=>`<li><span>${esc(e.w||'공부')}</span><b>${hm(+e.m)}</b><button type="button" data-sdx="${esc(e.id)}" aria-label="${esc(e.w||'공부')} ${hm(+e.m)} 지우기">✕</button></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">아직 기록이 없어요.</p>');
+}
+const closeStudy=()=>$('sSheet').classList.remove('open');
+$('sCancel').onclick=closeStudy;
+$('sSheet').onclick=e=>{if(e.target===$('sSheet'))closeStudy()};
+$('sDate').onchange=sPaint;
+$('sWhat').onclick=e=>{const b=e.target.closest('[data-sw]');if(b){sSel=sSel===b.dataset.sw?'':b.dataset.sw;sPaint()}};
+$('sQuick').onclick=e=>{const b=e.target.closest('[data-sq]');if(!b)return;const cur=(num($('sH').value)||0)*60+(num($('sM').value)||0),m=cur+ +b.dataset.sq;$('sH').value=Math.floor(m/60)||'';$('sM').value=m%60};
+$('sTimerBtn').onclick=()=>{const kid=sKid;if(timers[kid]){if(!confirm('재고 있던 타이머를 버릴까요?'))return;delete timers[kid]}else timers[kid]=Date.now();saveTimers();closeStudy();render();if(timers[kid])toast(`${KIDS[kid].name} 타이머를 켰어요. 다 하면 '끝내기'를 눌러요`,null)};
+$('sList').onclick=e=>{const b=e.target.closest('[data-sdx]');if(!b)return;const id=b.dataset.sdx;
+  const old=sEnt(sKid,x=>x.id===id)[0];if(!old)return;const kid=sKid;
+  mutStudy(kid,old.d,s=>{s.e=s.e.filter(x=>x.id!==id)}).then(()=>{sPaint();toast(`${hm(+old.m)} 기록을 지웠어요`,()=>mutStudy(kid,old.d,s=>{s.e.push(old)}))})};
+$('sf').onsubmit=e=>{
+  e.preventDefault();
+  const h=num($('sH').value),m=num($('sM').value),tot=(h||0)*60+(m||0),d=$('sDate').value,w=$('sText').value.trim()||sSel;
+  if(!d){$('sErr').textContent='날짜를 넣어 주세요.';return}
+  if((h!=null&&(h<0||!Number.isInteger(h)))||(m!=null&&(m<0||!Number.isInteger(m)))){$('sErr').textContent='시간과 분은 0 이상의 정수로 넣어 주세요.';return}
+  if(tot<1){$('sErr').textContent='공부한 시간을 넣어 주세요.';return}
+  if(tot>16*60){$('sErr').textContent='한 번에 16시간까지 넣을 수 있어요.';return}
+  const kid=sKid,en={id:nid(),d,m:tot,at:Date.now()};if(w)en.w=w;
+  if(sFromTimer){delete timers[kid];saveTimers()}
+  closeStudy();
+  mutStudy(kid,d,s=>{s.e.push(en)}).then(()=>toast(`${KIDS[kid].name} ${md(d)} 공부 ${hm(tot)} 기록했어요`,()=>mutStudy(kid,d,s=>{s.e=s.e.filter(x=>x.id!==en.id)})));
+};
+
 /* ---------- 숙제 tab ---------- */
 /* goal items that have a date show up here like 할 일 (read-only copies; the goal is the source) */
 function goalRows(kid){return goals.filter(g=>g.kid===kid).flatMap(g=>walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&x.n.due).map(({n,path})=>{
@@ -608,6 +688,7 @@ function hero(kid){
     <div class="stats"><div><b>${hw}</b><span>오늘까지 숙제${late?`<em class="late">밀림 ${late}</em>`:''}</span></div><div><b>${tk}</b><span>오늘 할 일</span></div></div>
     <div class="prog" role="img" aria-label="오늘 진행 ${p}%"><i style="width:${p}%"></i></div>
     <p class="pl">${due.length?(dn===due.length?`오늘 ${due.length}개 모두 끝!`:`오늘 할 것 ${due.length}개 중 ${dn}개 완료`):'오늘 마감인 건 없어요'}</p>
+    ${studyBar(kid)}
     ${cl.length?`<div class="qs"><span>${lab}</span>${cl.map(s=>`<button type="button" class="qc" data-act="quick" data-kid="${kid}" data-sub="${esc(s.sub)}">${s.start?`<small>${esc(s.start)}</small>`:''}${esc(s.sub)} 숙제 +</button>`).join('')}</div>`:''}
   </section>`;
 }
@@ -632,7 +713,10 @@ function weekView(){
   const kids=ks(),t=today(),two=kids.length>1;
   const BOOK='<svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 2h12v-4"/></svg>';
   const wstat=h=>{const p=pctOf(h);if(h.done)return p!=null?[p+'점','ok']:['완료','ok'];return h.due<t?['미응시','miss']:['대기','wait']};
-  let html=`<h2 class="sh" style="margin-top:0"><span>${wk.getMonth()+1}월 ${wk.getDate()}일 – ${add(wk,6).getMonth()+1}월 ${add(wk,6).getDate()}일</span><span class="nav"><button type="button" data-wk="-7" aria-label="지난주">‹</button><button type="button" class="link" data-wk="0" style="font-size:14px">이번 주</button><button type="button" data-wk="7" aria-label="다음주">›</button></span></h2><p class="whint">수업을 누르면 그날만 결석으로 표시돼요. 한 번 더 누르면 풀려요.</p><div class="wk7">`;
+  let html=`<h2 class="sh" style="margin-top:0"><span>${wk.getMonth()+1}월 ${wk.getDate()}일 – ${add(wk,6).getMonth()+1}월 ${add(wk,6).getDate()}일</span><span class="nav"><button type="button" data-wk="-7" aria-label="지난주">‹</button><button type="button" class="link" data-wk="0" style="font-size:14px">이번 주</button><button type="button" data-wk="7" aria-label="다음주">›</button></span></h2><p class="whint">수업을 누르면 그날만 결석으로 표시돼요. 한 번 더 누르면 풀려요.</p>`;
+  const wkMin=kids.map(kid=>[kid,studyMin(kid,ymd(wk),ymd(add(wk,6)))]).filter(x=>x[1]);
+  if(wkMin.length)html+=`<p class="whint" style="color:var(--ink);font-weight:700">📚 이 주 공부 ${wkMin.map(([kid,m])=>`${esc(KIDS[kid].name)} ${hm(m)}`).join(' · ')}</p>`;
+  html+='<div class="wk7">';
   for(let i=0;i<7;i++){
     const dd=add(wk,i),d=ymd(dd);
     const cls=kids.flatMap(kid=>onDay(kid,dd).map(s=>({kid,s}))).sort((a,b)=>byTime(a.s,b.s));
@@ -640,7 +724,9 @@ function weekView(){
     const words=its.filter(isWord),hws=its.filter(h=>!isWord(h));
     const gis=goals.filter(g=>kids.includes(g.kid)).flatMap(g=>walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&inRange(x.n,d)).map(x=>({g,...x})));
     html+=`<section class="wd${d===t?' now':''}"><header class="wdh"><b>${WD[dd.getDay()]}</b><span>${dd.getMonth()+1}/${dd.getDate()}</span>${d===t?'<em>오늘</em>':''}<button type="button" class="wadd" data-addday="${d}" aria-label="${md(d)} 숙제 추가">+</button></header><div class="wdb">`;
-    if(!cls.length&&!its.length&&!gis.length)html+='<p class="wnone" style="text-align:center;margin:18px 0">일정 없음</p>';
+    const sts=kids.map(kid=>[kid,studyMin(kid,d)]).filter(x=>x[1]);
+    html+=sts.map(([kid,m])=>`<button type="button" class="wstudy" style="${KIDS[kid].v}" data-act="study" data-kid="${kid}" data-d="${d}">📚 ${two?esc(KIDS[kid].name)+' ':'공부 '}${hm(m)}</button>`).join('');
+    if(!cls.length&&!its.length&&!gis.length&&!sts.length)html+='<p class="wnone" style="text-align:center;margin:18px 0">일정 없음</p>';
     if(cls.length)html+='<p class="wsec">수업</p>'+cls.map(({kid,s})=>{const k=skipKey(d,kid,s.sub),off=!!skips[k];return `<button type="button" class="wcls${off?' skip':''}" style="${KIDS[kid].v}" data-skip="${esc(k)}" data-label="${esc(md(d)+' '+KIDS[kid].name+' '+s.sub)}" aria-pressed="${off}" aria-label="${esc(KIDS[kid].name+' '+s.sub)} ${off?'결석 취소':'결석으로 표시'}"><i class="wdot"></i>${s.start?`<em>${esc(s.start)}</em>`:''}<span>${esc(s.sub)}${two?` <small>${esc(KIDS[kid].name)}</small>`:''}</span>${off?'<span class="abs">결석</span>':''}</button>`}).join('');
     if(words.length)html+=`<p class="wsec amber">${BOOK}단어 테스트</p>`+words.map(h=>{const [lab,cl]=wstat(h);return `<button type="button" class="wcard word" data-act="word" data-id="${esc(h.id)}" style="${KIDS[h.kid].v}"><span class="wtop"><b>${two?esc(KIDS[h.kid].name):'단어'}</b><span class="wst ${cl}">${lab}</span></span><span class="wtxt">${esc(h.text||'단어 테스트')}</span></button>`}).join('');
     if(hws.length)html+='<p class="wsec">숙제 마감</p>'+hws.map(h=>`<div class="wcard hw${h.done?' done':''}" style="${KIDS[h.kid].v}"><button type="button" class="wck" data-act="tick" data-id="${esc(h.id)}" aria-pressed="${!!h.done}" aria-label="${esc(h.text)} 완료">${CHK}</button><button type="button" class="wbody" data-act="edit" data-id="${esc(h.id)}"><span class="wtop">${two?`<b>${esc(KIDS[h.kid].name)}</b> · `:''}${isTask(h)?'할 일':esc(h.sub)}</span><span class="wtxt">${esc(h.text)}</span></button></div>`).join('');
@@ -1092,6 +1178,9 @@ $('view').addEventListener('click',async e=>{
     if(act==='quiz')openQuiz(b.dataset.gid);
     if(act==='delGoal'){const g=goals.find(x=>x.id===b.dataset.gid);if(g&&confirm(`'${g.title}' 목표를 지울까요?`)){gEdit=null;await dropGoal(g.id);toast(`'${g.title}' 목표를 지웠어요`,()=>putGoal(g))}}
     if(act==='quick')openForm(null,{kid:b.dataset.kid,sub:b.dataset.sub});
+    if(act==='study')openStudy(b.dataset.kid,b.dataset.d);
+    if(act==='stStart'){timers[b.dataset.kid]=Date.now();saveTimers();render();toast(`${KIDS[b.dataset.kid].name} 타이머를 켰어요. 다 하면 '끝내기'를 눌러요`,null)}
+    if(act==='stEnd')openStudy(b.dataset.kid,today(),runMin(b.dataset.kid));
     if(act==='toggleDone'){showDone[b.dataset.kid]=!showDone[b.dataset.kid];render()}
     if(act==='setupReset'){initDraft();render()}
     if(act==='setupSave')await saveSetup();
@@ -1144,7 +1233,7 @@ $('homeAll').onclick=()=>{who='all';saveView();if(tab==='home')render();else go(
 render();
 /* ---------- backup ---------- */
 function exportBackup(){
-  const data={app:'chagok',version:1,exported:new Date().toISOString(),hw:items.filter(h=>!h.sample),schedule:sched,settings:sets,skips,goals};
+  const data={app:'chagok',version:1,exported:new Date().toISOString(),hw:items.filter(h=>!h.sample),schedule:sched,settings:sets,skips,goals,study};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
   a.download=`차곡차곡-백업-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
@@ -1161,7 +1250,8 @@ $('impFile').onchange=async()=>{
       if(s)sched=clone(s);if(t)sets=clone(t);initDraft();render()}
     if(d.skips&&typeof d.skips==='object'&&!Array.isArray(d.skips)){const v={...skips,...d.skips};if(skipDoc)await skipDoc.set(v);else{skips=v;try{localStorage.setItem(SKIPK,JSON.stringify(v))}catch(x){}render()}}
     const gl=Array.isArray(d.goals)?d.goals.filter(okGoal):[];for(const g of gl)await putGoal(g);
-    toast(`${hw.length}개${gl.length?` · 목표 ${gl.length}개`:''}를 가져왔어요`,null);
+    const st=Array.isArray(d.study)?d.study.filter(okStudy):[];for(const s of st)await putStudy(s);
+    toast(`${hw.length}개${gl.length?` · 목표 ${gl.length}개`:''}${st.length?' · 공부 시간':''}를 가져왔어요`,null);
   }catch(err){fail(err)}
 };
 
@@ -1179,7 +1269,7 @@ $('lf').onsubmit=async e=>{
   catch(err){console.error(err);const c=err&&err.code||'';$('lErr').textContent=c.includes('too-many')?'여러 번 틀려서 잠시 막혔어요. 몇 분 뒤 다시 해 주세요.':c.includes('network')?'인터넷 연결을 확인해 주세요.':c.includes('operation-not-allowed')||c.includes('configuration')?'Firebase에서 이메일/비밀번호 로그인이 꺼져 있어요.':'PIN이 맞지 않아요.'}
   finally{$('lGo').disabled=false}
 };
-function stopData(){for(const u of unsubs)u();unsubs=[];coll=schedDoc=setDoc=skipDoc=goalColl=null;items=[];skips={};goals=[];gEdit=null;sched=clone(SCHED0);sets=clone(SET0);draft=null;dirty=false}
+function stopData(){for(const u of unsubs)u();unsubs=[];coll=schedDoc=setDoc=skipDoc=goalColl=studyColl=null;items=[];skips={};goals=[];study=[];gEdit=null;sched=clone(SCHED0);sets=clone(SET0);draft=null;dirty=false}
 function startData(){
   const F=fb.F,fs=fb.fs;
   const docRef=p=>F.doc(fs,...p.split('/'));
@@ -1189,7 +1279,9 @@ function startData(){
   unsubs.push(schedDoc.onSnapshot(s=>{const v=s.exists?s.data():null;if(okSched(v)){sched=clone(v);if(!dirty)draft=null;render(true)}},e=>console.error(e)));
   unsubs.push(setDoc.onSnapshot(s=>{const v=s.exists?s.data():null;if(okSet(v)){sets=clone(v);if(!dirty)draft=null;render(true)}},e=>console.error(e)));
   goalColl={set:(id,o)=>F.setDoc(docRef('cfg/goal-'+id),o),del:id=>F.deleteDoc(docRef('cfg/goal-'+id))};
-  unsubs.push(F.onSnapshot(F.collection(fs,'cfg'),snap=>{goals=snap.docs.filter(d=>d.id.startsWith('goal-')).map(d=>({...d.data(),id:d.id.slice(5)})).filter(okGoal);render(true)},e=>console.error(e)));
+  studyColl={set:(id,o)=>F.setDoc(docRef('cfg/study-'+id),o)};
+  unsubs.push(F.onSnapshot(F.collection(fs,'cfg'),snap=>{goals=snap.docs.filter(d=>d.id.startsWith('goal-')).map(d=>({...d.data(),id:d.id.slice(5)})).filter(okGoal);
+    study=snap.docs.filter(d=>d.id.startsWith('study-')).map(d=>({...d.data(),id:d.id.slice(6)})).filter(okStudy);render(true)},e=>console.error(e)));
   skipDoc=wrapDoc('cfg/skips');
   unsubs.push(skipDoc.onSnapshot(s=>{const v=s.exists?s.data():null;skips=v&&typeof v==='object'?v:{};render(true)},e=>console.error(e)));
   const timer=setTimeout(()=>status('숙제장을 아직 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',true),10000);
@@ -1201,7 +1293,7 @@ function startData(){
 }
 async function boot(){
   const fbc=CFG.firebase;
-  if(!fbc||!fbc.apiKey||!CFG.accounts){try{const s=JSON.parse(localStorage.getItem(SKEY));if(okSched(s))sched=s;const t=JSON.parse(localStorage.getItem(TKEY));if(okSet(t))sets=t;const k=JSON.parse(localStorage.getItem(SKIPK));if(k&&typeof k==='object')skips=k;const gl=JSON.parse(localStorage.getItem(GK));if(Array.isArray(gl))goals=gl.filter(okGoal)}catch(x){}if(tab==='setup')initDraft();localLoad();status('config.js에 Firebase 설정이 없어서 이 브라우저에만 저장하고 있어요.');return}
+  if(!fbc||!fbc.apiKey||!CFG.accounts){try{const s=JSON.parse(localStorage.getItem(SKEY));if(okSched(s))sched=s;const t=JSON.parse(localStorage.getItem(TKEY));if(okSet(t))sets=t;const k=JSON.parse(localStorage.getItem(SKIPK));if(k&&typeof k==='object')skips=k;const gl=JSON.parse(localStorage.getItem(GK));if(Array.isArray(gl))goals=gl.filter(okGoal);const sl=JSON.parse(localStorage.getItem(STK));if(Array.isArray(sl))study=sl.filter(okStudy)}catch(x){}if(tab==='setup')initDraft();localLoad();status('config.js에 Firebase 설정이 없어서 이 브라우저에만 저장하고 있어요.');return}
   const base='https://www.gstatic.com/firebasejs/10.12.2/';
   try{
     const [App,A,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
