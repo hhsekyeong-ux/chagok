@@ -274,6 +274,10 @@ input:focus,textarea:focus{border-color:color-mix(in srgb,var(--ink) 25%,transpa
 .wcard .wck[aria-pressed=true] svg{opacity:1}
 .wbody{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .wbody:focus-visible,.wcard.word:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wcard[data-mv]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wcard.lift{opacity:.35}
+.wghost{position:fixed;z-index:60;pointer-events:none;width:200px;margin:0;transform:rotate(-2deg);box-shadow:0 10px 28px rgba(0,0,0,.25);opacity:.95}
+.wd.drop{box-shadow:inset 0 0 0 3px var(--c,var(--jg));background:color-mix(in srgb,var(--jg) 8%,var(--card))}
 .wcard.done .wtxt{color:var(--soft);text-decoration:line-through}
 .sfrom{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--soft)}
 .sfrom input{max-width:180px}
@@ -525,6 +529,8 @@ const endOf=n=>n.end&&n.end>n.due?n.end:n.due;
 const inRange=(n,d)=>!!n.due&&n.due<=d&&d<=endOf(n);
 const spanDays=n=>Math.round((parse(endOf(n))-parse(n.due))/864e5)+1;
 const dayLab=(n,d)=>spanDays(n)>1&&inRange(n,d)?` (${Math.round((parse(d)-parse(n.due))/864e5)+1}/${spanDays(n)}일차)`:'';
+const rangeDays=n=>{const a=[];if(!n.due)return a;for(let x=parse(n.due),e=endOf(n);ymd(x)<=e;x=add(x,1))a.push(ymd(x));return a};
+const dayDone=(n,d)=>!!n.done||(spanDays(n)>1&&(n.dd||[]).includes(d));
 const mdShort=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()};
 const daysTxt=a=>WORDER.filter(d=>a.includes(d)).map(d=>WD[d]).join('·');
 const tStr=s=>s.start?(s.start+(s.end?'–'+s.end:'')):'';
@@ -671,10 +677,11 @@ $('sf').onsubmit=e=>{
 function goalRows(kid){return goals.filter(g=>g.kid===kid).flatMap(g=>walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&x.n.due).map(({n,path})=>{
   /* a multi-day item sits on today while it runs, on its start before, on its end after */
   const t=today(),due=n.done?endOf(n):inRange(n,t)?t:n.due>t?n.due:endOf(n);
-  return {id:'g:'+g.id+':'+n.id,kid,kind:'goal',due,done:!!n.done,doneAt:n.doneAt||null,text:n.t,sub:'',_g:g,_n:n,_p:path,_lab:n.done?'':dayLab(n,due)}}))}
+  const day=!n.done&&spanDays(n)>1&&inRange(n,due)?due:'';
+  return {id:'g:'+g.id+':'+n.id,kid,kind:'goal',due,done:day?dayDone(n,day):!!n.done,doneAt:n.doneAt||null,text:n.t,sub:'',_g:g,_n:n,_p:path,_lab:n.done?'':dayLab(n,due),_day:day}}))}
 function goalRow(h,noDue){
   const [dl,dc]=dueTxt(h.due,true),g=h._g,n=h._n;
-  return `<li class="row task${h.done?' done':''}" style="${KIDS[h.kid].v}"><button class="chk" type="button" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="${h.done}" aria-label="${esc(n.t)} 완료"><span>${CHK}</span></button><button class="main" type="button" data-grec="${g.id}" data-n="${n.id}"><span class="tt">${esc(n.t)}${h._lab?`<small class="gday">${h._lab}</small>`:''}</span><span class="st"><b>${gEmo(g)} ${esc(g.title)}</b>${noDue?'':h.done?' · '+md(h.due):` · <span class="${dc}">${dl}</span>`}${h._p.length?' · '+esc(h._p.slice(-2).join(' › ')):''}</span></button>${recBadge(n)}</li>`;
+  return `<li class="row task${h.done?' done':''}" style="${KIDS[h.kid].v}"><button class="chk" type="button" data-gtick="${g.id}" data-n="${n.id}"${h._day?` data-gday="${h._day}"`:''} aria-pressed="${h.done}" aria-label="${esc(n.t)} 완료"><span>${CHK}</span></button><button class="main" type="button" data-grec="${g.id}" data-n="${n.id}"><span class="tt">${esc(n.t)}${h._lab?`<small class="gday">${h._lab}</small>`:''}</span><span class="st"><b>${gEmo(g)} ${esc(g.title)}</b>${noDue?'':h.done?' · '+md(h.due):` · <span class="${dc}">${dl}</span>`}${h._p.length?' · '+esc(h._p.slice(-2).join(' › ')):''}</span></button>${recBadge(n)}</li>`;
 }
 function hero(kid){
   const k=KIDS[kid],t=today(),mine=items.filter(h=>h.kid===kid).concat(goalRows(kid)),open=mine.filter(h=>!h.done);
@@ -713,7 +720,7 @@ function weekView(){
   const kids=ks(),t=today(),two=kids.length>1;
   const BOOK='<svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 2h12v-4"/></svg>';
   const wstat=h=>{const p=pctOf(h);if(h.done)return p!=null?[p+'점','ok']:['완료','ok'];return h.due<t?['미응시','miss']:['대기','wait']};
-  let html=`<h2 class="sh" style="margin-top:0"><span>${wk.getMonth()+1}월 ${wk.getDate()}일 – ${add(wk,6).getMonth()+1}월 ${add(wk,6).getDate()}일</span><span class="nav"><button type="button" data-wk="-7" aria-label="지난주">‹</button><button type="button" class="link" data-wk="0" style="font-size:14px">이번 주</button><button type="button" data-wk="7" aria-label="다음주">›</button></span></h2><p class="whint">수업을 누르면 그날만 결석으로 표시돼요. 한 번 더 누르면 풀려요.</p>`;
+  let html=`<h2 class="sh" style="margin-top:0"><span>${wk.getMonth()+1}월 ${wk.getDate()}일 – ${add(wk,6).getMonth()+1}월 ${add(wk,6).getDate()}일</span><span class="nav"><button type="button" data-wk="-7" aria-label="지난주">‹</button><button type="button" class="link" data-wk="0" style="font-size:14px">이번 주</button><button type="button" data-wk="7" aria-label="다음주">›</button></span></h2><p class="whint">수업을 누르면 그날만 결석으로 표시돼요. 숙제·목표 카드는 길게 눌러(컴퓨터는 끌어서) 다른 날로 옮길 수 있어요.</p>`;
   const wkMin=kids.map(kid=>[kid,studyMin(kid,ymd(wk),ymd(add(wk,6)))]).filter(x=>x[1]);
   if(wkMin.length)html+=`<p class="whint" style="color:var(--ink);font-weight:700">📚 이 주 공부 ${wkMin.map(([kid,m])=>`${esc(KIDS[kid].name)} ${hm(m)}`).join(' · ')}</p>`;
   html+='<div class="wk7">';
@@ -723,14 +730,14 @@ function weekView(){
     const its=items.filter(h=>kids.includes(h.kid)&&h.due===d).sort(order);
     const words=its.filter(isWord),hws=its.filter(h=>!isWord(h));
     const gis=goals.filter(g=>kids.includes(g.kid)).flatMap(g=>walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&inRange(x.n,d)).map(x=>({g,...x})));
-    html+=`<section class="wd${d===t?' now':''}"><header class="wdh"><b>${WD[dd.getDay()]}</b><span>${dd.getMonth()+1}/${dd.getDate()}</span>${d===t?'<em>오늘</em>':''}<button type="button" class="wadd" data-addday="${d}" aria-label="${md(d)} 숙제 추가">+</button></header><div class="wdb">`;
+    html+=`<section class="wd${d===t?' now':''}" data-day="${d}"><header class="wdh"><b>${WD[dd.getDay()]}</b><span>${dd.getMonth()+1}/${dd.getDate()}</span>${d===t?'<em>오늘</em>':''}<button type="button" class="wadd" data-addday="${d}" aria-label="${md(d)} 숙제 추가">+</button></header><div class="wdb">`;
     const sts=kids.map(kid=>[kid,studyMin(kid,d)]).filter(x=>x[1]);
     html+=sts.map(([kid,m])=>`<button type="button" class="wstudy" style="${KIDS[kid].v}" data-act="study" data-kid="${kid}" data-d="${d}">📚 ${two?esc(KIDS[kid].name)+' ':'공부 '}${hm(m)}</button>`).join('');
     if(!cls.length&&!its.length&&!gis.length&&!sts.length)html+='<p class="wnone" style="text-align:center;margin:18px 0">일정 없음</p>';
     if(cls.length)html+='<p class="wsec">수업</p>'+cls.map(({kid,s})=>{const k=skipKey(d,kid,s.sub),off=!!skips[k];return `<button type="button" class="wcls${off?' skip':''}" style="${KIDS[kid].v}" data-skip="${esc(k)}" data-label="${esc(md(d)+' '+KIDS[kid].name+' '+s.sub)}" aria-pressed="${off}" aria-label="${esc(KIDS[kid].name+' '+s.sub)} ${off?'결석 취소':'결석으로 표시'}"><i class="wdot"></i>${s.start?`<em>${esc(s.start)}</em>`:''}<span>${esc(s.sub)}${two?` <small>${esc(KIDS[kid].name)}</small>`:''}</span>${off?'<span class="abs">결석</span>':''}</button>`}).join('');
     if(words.length)html+=`<p class="wsec amber">${BOOK}단어 테스트</p>`+words.map(h=>{const [lab,cl]=wstat(h);return `<button type="button" class="wcard word" data-act="word" data-id="${esc(h.id)}" style="${KIDS[h.kid].v}"><span class="wtop"><b>${two?esc(KIDS[h.kid].name):'단어'}</b><span class="wst ${cl}">${lab}</span></span><span class="wtxt">${esc(h.text||'단어 테스트')}</span></button>`}).join('');
-    if(hws.length)html+='<p class="wsec">숙제 마감</p>'+hws.map(h=>`<div class="wcard hw${h.done?' done':''}" style="${KIDS[h.kid].v}"><button type="button" class="wck" data-act="tick" data-id="${esc(h.id)}" aria-pressed="${!!h.done}" aria-label="${esc(h.text)} 완료">${CHK}</button><button type="button" class="wbody" data-act="edit" data-id="${esc(h.id)}"><span class="wtop">${two?`<b>${esc(KIDS[h.kid].name)}</b> · `:''}${isTask(h)?'할 일':esc(h.sub)}</span><span class="wtxt">${esc(h.text)}</span></button></div>`).join('');
-    if(gis.length)html+='<p class="wsec">목표</p>'+gis.map(({g,n,path})=>`<div class="wcard hw${n.done?' done':''}" style="${KIDS[g.kid].v}"><button type="button" class="wck" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="${!!n.done}" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="wbody" data-grec="${g.id}" data-n="${n.id}"><span class="wtop">${two?`<b>${esc(KIDS[g.kid].name)}</b> · `:''}${gEmo(g)} ${esc(g.title)}</span><span class="wtxt">${esc(path.slice(-1).concat(n.t).join(' › '))}${spanDays(n)>1?`<small class="gday">${dayLab(n,d)}</small>`:''}</span></button></div>`).join('');
+    if(hws.length)html+='<p class="wsec">숙제 마감</p>'+hws.map(h=>`<div class="wcard hw${h.done?' done':''}" style="${KIDS[h.kid].v}" data-mv="h:${esc(h.id)}" data-from="${d}"><button type="button" class="wck" data-act="tick" data-id="${esc(h.id)}" aria-pressed="${!!h.done}" aria-label="${esc(h.text)} 완료">${CHK}</button><button type="button" class="wbody" data-act="edit" data-id="${esc(h.id)}"><span class="wtop">${two?`<b>${esc(KIDS[h.kid].name)}</b> · `:''}${isTask(h)?'할 일':esc(h.sub)}</span><span class="wtxt">${esc(h.text)}</span></button></div>`).join('');
+    if(gis.length)html+='<p class="wsec">목표</p>'+gis.map(({g,n,path})=>`<div class="wcard hw${dayDone(n,d)?' done':''}" style="${KIDS[g.kid].v}" data-mv="g:${g.id}:${n.id}" data-from="${d}"><button type="button" class="wck" data-gtick="${g.id}" data-n="${n.id}"${spanDays(n)>1?` data-gday="${d}"`:''} aria-pressed="${dayDone(n,d)}" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="wbody" data-grec="${g.id}" data-n="${n.id}"><span class="wtop">${two?`<b>${esc(KIDS[g.kid].name)}</b> · `:''}${gEmo(g)} ${esc(g.title)}</span><span class="wtxt">${esc(path.slice(-1).concat(n.t).join(' › '))}${spanDays(n)>1?`<small class="gday">${dayLab(n,d)}</small>`:''}</span></button></div>`).join('');
     html+='</div></section>';
   }
   return html+'</div>';
@@ -753,11 +760,23 @@ function goalLocal(){try{localStorage.setItem(GK,JSON.stringify(goals))}catch(e)
 async function putGoal(g){if(goalColl){await goalColl.set(g.id,strip(g));return}const o=clone(g),i=goals.findIndex(x=>x.id===g.id);if(i<0)goals.push(o);else goals[i]=o;goalLocal();render()}
 async function dropGoal(id){if(goalColl){await goalColl.del(id);return}goals=goals.filter(x=>x.id!==id);goalLocal();render()}
 async function mutGoal(id,fn){const g=goals.find(x=>x.id===id);if(!g)return;const old=clone(g),ng=clone(g),msg=fn(ng);if(msg===false)return;try{await putGoal(ng);if(typeof msg==='string')toast(msg,()=>putGoal(old))}catch(e){fail(e)}}
+/* multi-day item: each day gets its own check (n.dd = days done); the item is done when every day is */
+function tickDay(gid,id,d){
+  mutGoal(gid,g=>{
+    const r=findNode(g.nodes,id);if(!r||!r.n.due)return false;const n=r.n,all=rangeDays(n);
+    let dd=n.done?all.slice():(n.dd||[]).filter(x=>all.includes(x));
+    dd=dd.includes(d)?dd.filter(x=>x!==d):dd.concat(d).sort();
+    if(dd.length)n.dd=dd;else delete n.dd;
+    const full=all.every(x=>dd.includes(x));
+    if(full!==!!n.done){n.done=full;n.doneAt=full?Date.now():null}
+    if(full&&gLeaves(g).every(x=>x.done))return `🎉 "${g.title}" 목표를 다 끝냈어요!`;
+    return null});
+}
 function tickNode(gid,id){
   mutGoal(gid,g=>{
     const r=findNode(g.nodes,id);if(!r)return false;const n=r.n,now=Date.now();
-    if(hasCh(n)){const L=leaves(n),v=!L.every(x=>x.done);for(const x of L){x.done=v;x.doneAt=v?now:null}return `${n.t} · ${L.length}개를 ${v?'완료로 표시했어요':'완료 취소했어요'}`}
-    n.done=!n.done;n.doneAt=n.done?now:null;
+    if(hasCh(n)){const L=leaves(n),v=!L.every(x=>x.done);for(const x of L){x.done=v;x.doneAt=v?now:null;delete x.dd}return `${n.t} · ${L.length}개를 ${v?'완료로 표시했어요':'완료 취소했어요'}`}
+    n.done=!n.done;n.doneAt=n.done?now:null;delete n.dd;
     const L=gLeaves(g);if(n.done&&L.every(x=>x.done))return `🎉 "${g.title}" 목표를 다 끝냈어요!`;
     return null;
   });
@@ -857,8 +876,9 @@ $('qf').onsubmit=e=>{
     return `누적 테스트 ${ks.length}개 중 ${c}개 맞았어요${grad?` · 새로 외운 단어 ${grad}개`:''}`});
 };
 /* 날짜: 항목마다 할 날짜(n.due) */
-const dueTag=n=>{if(!n.due)return '';const late=!n.done&&!hasCh(n)&&endOf(n)<today();return ` <span class="gdue${late?' late':''}">${spanDays(n)>1?mdShort(n.due)+'~'+mdShort(endOf(n)):md(n.due)}${late?' 지남':''}</span>`};
-const setDates=(n,due,end)=>{if(due)n.due=due;else delete n.due;if(due&&end&&end>due)n.end=end;else delete n.end};
+const dueTag=n=>{if(!n.due)return '';const late=!n.done&&!hasCh(n)&&endOf(n)<today();return ` <span class="gdue${late?' late':''}">${spanDays(n)>1?mdShort(n.due)+'~'+mdShort(endOf(n)):md(n.due)}${!n.done&&n.dd&&n.dd.length?` · ${n.dd.length}/${spanDays(n)}일 함`:''}${late?' 지남':''}</span>`};
+const setDates=(n,due,end)=>{if(due)n.due=due;else delete n.due;if(due&&end&&end>due)n.end=end;else delete n.end;
+  if(n.dd){const ok=spanDays(n)>1?n.dd.filter(x=>inRange(n,x)):[];if(ok.length)n.dd=ok;else delete n.dd}};
 function wrongCount(s){let c=0;for(const t of String(s||'').split(/[,\s]+/).filter(Boolean)){const m=t.match(/^(\d+)[~-](\d+)$/);if(m){const a=+m[1],b=+m[2];c+=b>=a?b-a+1:1}else c++}return c}
 let rG=null,rN=null,rCorrectE=false;
 function rPaint(){const t=num($('rTotal').value),c=num($('rCorrect').value);$('rPct').textContent=t&&c!=null&&c<=t?Math.round(c/t*100)+'%':'–'}
@@ -909,6 +929,7 @@ function goalClick(b){
   if(b.dataset.grec){openRec(b.dataset.grec,b.dataset.n);return true}
   if(b.dataset.gkid){const kid=b.dataset.gkid;if(who!=='all'&&who!==kid){who=kid;saveView()}mutGoal(b.dataset.gid,g=>{if(g.kid===kid)return false;g.kid=kid;return `${KIDS[kid].name} 목표로 옮겼어요`});render();return true}
   if(b.dataset.gtog){const k=b.dataset.gtog;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);saveOpen();render();return true}
+  if(b.dataset.gtick&&b.dataset.gday){tickDay(b.dataset.gtick,b.dataset.n,b.dataset.gday);return true}
   if(b.dataset.gtick){tickNode(b.dataset.gtick,b.dataset.n);return true}
   if(b.dataset.gnx){clearDates(b.dataset.gnx,b.dataset.n);return true}
   /* word book grouped by 10 → plain Day 1, Day 2, … list; records, dates and checks stay on each day */
@@ -1219,6 +1240,60 @@ async function saveSetup(){
     sched=out;sets=so;initDraft();render();toast('설정을 저장했어요',null);
   }catch(err){msg.textContent='저장하지 못했어요. 잠시 뒤 다시 해 주세요.'}
 }
+/* ---------- 주간 일정: drag a card to another day ----------
+   phone: hold ~0.4s, then drag (scrolling still works on a quick swipe); computer: just drag */
+let dg=null,dgClick=0;
+function dgStart(card,x,y){
+  const r=card.getBoundingClientRect(),gh=card.cloneNode(true);gh.classList.add('wghost');gh.style.width=r.width+'px';
+  document.body.appendChild(gh);card.classList.add('lift');
+  dg={card,gh,from:card.dataset.from,mv:card.dataset.mv,ox:x-r.left,oy:y-r.top,x,y,over:null,raf:0};
+  if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+  dgMove(x,y);dg.raf=requestAnimationFrame(dgScroll);
+}
+function dgMove(x,y){
+  if(!dg)return;dg.x=x;dg.y=y;dg.gh.style.left=(x-dg.ox)+'px';dg.gh.style.top=(y-dg.oy)+'px';
+  const el=document.elementFromPoint(x,y),wd=el&&el.closest('.wd[data-day]');
+  if(wd!==dg.over){if(dg.over)dg.over.classList.remove('drop');dg.over=wd;if(wd)wd.classList.add('drop')}
+}
+function dgScroll(){if(!dg)return;const e=70,v=dg.y<e?-(e-dg.y)/4:dg.y>innerHeight-e?(dg.y-innerHeight+e)/4:0;if(v){scrollBy(0,v);dgMove(dg.x,dg.y)}dg.raf=requestAnimationFrame(dgScroll)}
+function dgEnd(cancel){
+  if(!dg)return;const {card,gh,from,mv,over,raf}=dg;dg=null;cancelAnimationFrame(raf);gh.remove();card.classList.remove('lift');if(over)over.classList.remove('drop');
+  dgClick=Date.now();
+  const to=over&&over.dataset.day;if(cancel||!to||to===from)return;
+  dgDrop(mv,from,to);
+}
+async function dgDrop(mv,from,to){
+  const shift=Math.round((parse(to)-parse(from))/864e5),sh=s=>s?ymd(add(parse(s),shift)):s;
+  if(mv.startsWith('h:')){const h=items.find(x=>x.id===mv.slice(2));if(!h)return;
+    try{await put(h.id,{...strip(h),due:to});toast(`"${h.text}" → ${md(to)}`,()=>put(h.id,strip(h)))}catch(e){fail(e)}return}
+  const [,gid,nid2]=mv.split(':');
+  mutGoal(gid,g=>{const r=findNode(g.nodes,nid2);if(!r||!r.n.due)return false;if(r.n.dd)r.n.dd=r.n.dd.map(sh);setDates(r.n,sh(r.n.due),r.n.end?sh(r.n.end):'');
+    return `"${r.n.t}" → ${spanDays(r.n)>1?mdShort(r.n.due)+'~'+mdShort(endOf(r.n)):md(r.n.due)}`});
+}
+/* a tap right after a drop must not open the card */
+document.addEventListener('click',e=>{if(Date.now()-dgClick<350&&e.target.closest('.wk7')){e.stopPropagation();e.preventDefault()}},true);
+let tp=null;
+$('view').addEventListener('touchstart',e=>{
+  const c=e.target.closest('.wcard[data-mv]');if(!c||e.touches.length>1)return;const t=e.touches[0];
+  tp={c,x:t.clientX,y:t.clientY,tm:setTimeout(()=>{if(tp){dgStart(tp.c,tp.x,tp.y)}},400)};
+},{passive:true});
+$('view').addEventListener('touchmove',e=>{
+  const t=e.touches[0];
+  if(dg){e.preventDefault();dgMove(t.clientX,t.clientY);return}
+  if(tp&&Math.hypot(t.clientX-tp.x,t.clientY-tp.y)>10){clearTimeout(tp.tm);tp=null}
+},{passive:false});
+$('view').addEventListener('touchend',e=>{if(tp){clearTimeout(tp.tm);tp=null}if(dg){e.preventDefault();dgEnd(false)}});
+$('view').addEventListener('touchcancel',()=>{if(tp){clearTimeout(tp.tm);tp=null}dgEnd(true)});
+$('view').addEventListener('contextmenu',e=>{if(dg||tp)e.preventDefault()});
+let mp=null;
+$('view').addEventListener('mousedown',e=>{if(e.button!==0)return;const c=e.target.closest('.wcard[data-mv]');if(c)mp={c,x:e.clientX,y:e.clientY}});
+addEventListener('mousemove',e=>{
+  if(dg){dgMove(e.clientX,e.clientY);return}
+  if(mp&&Math.hypot(e.clientX-mp.x,e.clientY-mp.y)>6){dgStart(mp.c,mp.x,mp.y);mp=null;dgMove(e.clientX,e.clientY)}
+});
+addEventListener('mouseup',()=>{mp=null;if(dg)dgEnd(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&dg)dgEnd(true)});
+
 $('sample').addEventListener('click',async e=>{
   if(!e.target.closest('[data-act=clearSamples]'))return;
   const s=items.filter(x=>x.sample);try{for(const x of s)await drop(x.id);toast(`예시 ${s.length}개를 지웠어요`,async()=>{for(const x of s)await put(x.id,strip(x))})}catch(err){fail(err)}
