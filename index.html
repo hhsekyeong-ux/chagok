@@ -241,6 +241,11 @@ input:focus,textarea:focus{border-color:color-mix(in srgb,var(--ink) 25%,transpa
 .wdb{padding:10px;display:grid;gap:6px;align-content:start}
 .wsec{margin:8px 2px 0;font-size:12px;font-weight:800;color:var(--soft);display:flex;align-items:center;gap:4px}
 .wsec:first-child{margin-top:0}
+.wkid{margin:8px 2px 0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--c)}
+.wkid::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.wkid::after{content:"";flex:1;height:2px;border-radius:2px;background:color-mix(in srgb,var(--c) 30%,transparent)}
+.wkid:first-child{margin-top:0}
+.wcard.word .wtop b{display:inline-flex;align-items:center;gap:3px}.wcard.word .wtop svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .wsec svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .wsec.amber{color:light-dark(#b45309,#f0b45a)}
 .wcls{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:6px;align-items:baseline;font-size:13px;line-height:1.35;padding:6px 8px;border-radius:10px;width:100%;background:color-mix(in srgb,var(--c) 13%,var(--card))}
@@ -727,18 +732,22 @@ function weekView(){
   html+='<div class="wk7">';
   for(let i=0;i<7;i++){
     const dd=add(wk,i),d=ymd(dd);
-    const cls=kids.flatMap(kid=>onDay(kid,dd).map(s=>({kid,s}))).sort((a,b)=>byTime(a.s,b.s));
-    const its=items.filter(h=>kids.includes(h.kid)&&h.due===d).sort(order);
-    const words=its.filter(isWord),hws=its.filter(h=>!isWord(h));
-    const gis=goals.filter(g=>kids.includes(g.kid)).flatMap(g=>walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&inRange(x.n,d)).map(x=>({g,...x})));
+    const per=kids.map(kid=>{
+      const its=items.filter(h=>h.kid===kid&&h.due===d).sort(order);
+      const gis=goals.filter(g=>g.kid===kid).flatMap(g=>walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&inRange(x.n,d)).map(x=>({g,...x})));
+      return {kid,cls:onDay(kid,dd),words:its.filter(isWord),hws:its.filter(h=>!isWord(h)),gis,m:studyMin(kid,d)};
+    });
     html+=`<section class="wd${d===t?' now':''}" data-day="${d}"><header class="wdh"><b>${WD[dd.getDay()]}</b><span>${dd.getMonth()+1}/${dd.getDate()}</span>${d===t?'<em>오늘</em>':''}<button type="button" class="wadd" data-addday="${d}" aria-label="${md(d)} 숙제 추가">+</button></header><div class="wdb">`;
-    const sts=kids.map(kid=>[kid,studyMin(kid,d)]).filter(x=>x[1]);
-    html+=sts.map(([kid,m])=>`<button type="button" class="wstudy" style="${KIDS[kid].v}" data-act="study" data-kid="${kid}" data-d="${d}">📚 ${two?esc(KIDS[kid].name)+' ':'공부 '}${hm(m)}</button>`).join('');
-    if(!cls.length&&!its.length&&!gis.length&&!sts.length)html+='<p class="wnone" style="text-align:center;margin:18px 0">일정 없음</p>';
-    if(cls.length)html+='<p class="wsec">수업</p>'+cls.map(({kid,s})=>{const k=skipKey(d,kid,s.sub),off=!!skips[k];return `<button type="button" class="wcls${off?' skip':''}" style="${KIDS[kid].v}" data-skip="${esc(k)}" data-label="${esc(md(d)+' '+KIDS[kid].name+' '+s.sub)}" aria-pressed="${off}" aria-label="${esc(KIDS[kid].name+' '+s.sub)} ${off?'결석 취소':'결석으로 표시'}"><i class="wdot"></i>${s.start?`<em>${esc(s.start)}</em>`:''}<span>${esc(s.sub)}${two?` <small>${esc(KIDS[kid].name)}</small>`:''}</span>${off?'<span class="abs">결석</span>':''}</button>`}).join('');
-    if(words.length)html+=`<p class="wsec amber">${BOOK}단어 테스트</p>`+words.map(h=>{const [lab,cl]=wstat(h);return `<button type="button" class="wcard word" data-act="word" data-id="${esc(h.id)}" style="${KIDS[h.kid].v}"><span class="wtop"><b>${two?esc(KIDS[h.kid].name):'단어'}</b><span class="wst ${cl}">${lab}</span></span><span class="wtxt">${esc(h.text||'단어 테스트')}</span></button>`}).join('');
-    if(hws.length)html+='<p class="wsec">숙제 마감</p>'+hws.map(h=>`<div class="wcard hw${h.done?' done':''}" style="${KIDS[h.kid].v}" data-mv="h:${esc(h.id)}" data-from="${d}"><button type="button" class="wck" data-act="tick" data-id="${esc(h.id)}" aria-pressed="${!!h.done}" aria-label="${esc(h.text)} 완료">${CHK}</button><button type="button" class="wbody" data-act="edit" data-id="${esc(h.id)}"><span class="wtop">${two?`<b>${esc(KIDS[h.kid].name)}</b> · `:''}${isTask(h)?'할 일':esc(h.sub)}</span><span class="wtxt">${esc(h.text)}</span></button></div>`).join('');
-    if(gis.length)html+='<p class="wsec">목표</p>'+gis.map(({g,n,path})=>`<div class="wcard hw${dayDone(n,d)?' done':''}" style="${KIDS[g.kid].v}" data-mv="g:${g.id}:${n.id}" data-from="${d}"><button type="button" class="wck" data-gtick="${g.id}" data-n="${n.id}"${spanDays(n)>1?` data-gday="${d}"`:''} aria-pressed="${dayDone(n,d)}" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="wbody" data-grec="${g.id}" data-n="${n.id}"><span class="wtop">${two?`<b>${esc(KIDS[g.kid].name)}</b> · `:''}${gEmo(g)} ${esc(g.title)}</span><span class="wtxt">${esc(path.slice(-1).concat(n.t).join(' › '))}${spanDays(n)>1?`<small class="gday">${dayLab(n,d)}</small>`:''}</span></button></div>`).join('');
+    const busy=per.filter(x=>x.cls.length||x.words.length||x.hws.length||x.gis.length||x.m);
+    if(!busy.length)html+='<p class="wnone" style="text-align:center;margin:18px 0">일정 없음</p>';
+    for(const {kid,cls,words,hws,gis,m} of busy){
+      if(two)html+=`<p class="wkid" style="${KIDS[kid].v}">${esc(KIDS[kid].name)}</p>`;
+      if(m)html+=`<button type="button" class="wstudy" style="${KIDS[kid].v}" data-act="study" data-kid="${kid}" data-d="${d}">📚 공부 ${hm(m)}</button>`;
+      html+=cls.map(s=>{const k=skipKey(d,kid,s.sub),off=!!skips[k];return `<button type="button" class="wcls${off?' skip':''}" style="${KIDS[kid].v}" data-skip="${esc(k)}" data-label="${esc(md(d)+' '+KIDS[kid].name+' '+s.sub)}" aria-pressed="${off}" aria-label="${esc(KIDS[kid].name+' '+s.sub)} ${off?'결석 취소':'결석으로 표시'}"><i class="wdot"></i>${s.start?`<em>${esc(s.start)}</em>`:''}<span>${esc(s.sub)}</span>${off?'<span class="abs">결석</span>':''}</button>`}).join('');
+      html+=words.map(h=>{const [lab,cl]=wstat(h);return `<button type="button" class="wcard word" data-act="word" data-id="${esc(h.id)}" style="${KIDS[h.kid].v}"><span class="wtop"><b>${BOOK}단어 테스트</b><span class="wst ${cl}">${lab}</span></span><span class="wtxt">${esc(h.text||'단어 테스트')}</span></button>`}).join('');
+      html+=hws.map(h=>`<div class="wcard hw${h.done?' done':''}" style="${KIDS[h.kid].v}" data-mv="h:${esc(h.id)}" data-from="${d}"><button type="button" class="wck" data-act="tick" data-id="${esc(h.id)}" aria-pressed="${!!h.done}" aria-label="${esc(h.text)} 완료">${CHK}</button><button type="button" class="wbody" data-act="edit" data-id="${esc(h.id)}"><span class="wtop">${isTask(h)?'할 일':esc(h.sub)}</span><span class="wtxt">${esc(h.text)}</span></button></div>`).join('');
+      html+=gis.map(({g,n,path})=>`<div class="wcard hw${dayDone(n,d)?' done':''}" style="${KIDS[g.kid].v}" data-mv="g:${g.id}:${n.id}" data-from="${d}"><button type="button" class="wck" data-gtick="${g.id}" data-n="${n.id}"${spanDays(n)>1?` data-gday="${d}"`:''} aria-pressed="${dayDone(n,d)}" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="wbody" data-grec="${g.id}" data-n="${n.id}"><span class="wtop">${gEmo(g)} ${esc(g.title)}</span><span class="wtxt">${esc(path.slice(-1).concat(n.t).join(' › '))}${spanDays(n)>1?`<small class="gday">${dayLab(n,d)}</small>`:''}</span></button></div>`).join('');
+    }
     html+='</div></section>';
   }
   return html+'</div>';
