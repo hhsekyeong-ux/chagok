@@ -368,6 +368,18 @@ span.gcar{visibility:hidden}
 .qa button{min-height:40px;min-width:52px;border-radius:10px;border:0;background:var(--card);font-weight:800;color:var(--soft)}
 .qa button[data-v="1"][aria-pressed=true]{background:var(--c);color:var(--on,#fff)}
 .qa button[data-v="0"][aria-pressed=true]{background:var(--red);color:#fff}
+.xu{display:grid;gap:8px;margin-bottom:14px}
+.xu h3{margin:0;font-size:15px;font-weight:800;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.xu h3 small{font-size:12px;color:var(--soft);font-weight:600}
+.xq b{font-size:20px;font-variant-numeric:tabular-nums}
+.xh{display:flex;flex-wrap:wrap;gap:4px}
+.xh i{font-style:normal;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.xh i.ok{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.xlist li.solved{opacity:.7}
+.grl .rt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
+.grl .rt i{font-style:normal;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--fill);color:var(--soft)}
+.grl .rt i.ok{background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.grl .rt i.no{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
 .gacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .gacts .btn{min-height:40px}
 .gunits{display:grid;gap:10px}
@@ -482,6 +494,15 @@ span.gcar{visibility:hidden}
     <ul class="qlist" id="qList"></ul>
     <p class="hint" id="qSum" style="margin:0"></p>
     <div class="acts"><button type="button" class="btn" id="qCancel">닫기</button><button type="submit" class="btn main2" id="qSave">결과 저장</button></div>
+  </form>
+</div>
+<div class="sheet" id="xSheet">
+  <form class="panel" id="xf" novalidate>
+    <div><h2 style="margin:0">오답 다시 풀기</h2><p class="hint" id="xSub" style="margin:4px 0 0"></p></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label style="flex:1 1 160px">푼 날짜<input id="xDate" type="date"></label><label class="ck" style="flex:1 1 160px;min-height:48px"><input type="checkbox" id="xAll">맞힌 문제도 보기</label></div>
+    <div id="xList"></div>
+    <p class="hint" id="xSum" style="margin:0"></p>
+    <div class="acts"><button type="button" class="btn" id="xCancel">닫기</button><button type="submit" class="btn main2">결과 저장</button></div>
   </form>
 </div>
 <div class="sheet" id="sSheet">
@@ -831,8 +852,9 @@ function goalCard(g){
   else if(!ed)h+='<p class="hint" style="margin:0">편집을 눌러 해야 할 일을 넣어 주세요.</p>';
   if(!ed){
     const wg=isWG(g);if(wg){const bank=wordBank(g),left=bank.filter(e=>!e.done).length,lt=(g.qt||[]).slice(-1)[0];h+=`<div class="gwb"><div><b>오답 단어장 ${bank.length}개</b><span class="gc">외운 단어 ${bank.length-left}개${lt?` · 최근 누적 테스트 ${md(lt.d)} ${Math.round(lt.c/lt.t*100)}%`:''}</span></div>${bank.length?`<button type="button" class="btn main2" data-act="quiz" data-gid="${g.id}">누적 테스트</button>`:''}</div>`;if(!bank.length)h=h.replace(/<span class="gc">외운 단어 0개<\/span>/,'<span class="gc">Day 이름을 눌러 틀린 단어를 적으면 여기에 모여요</span>')}
+    if(!wg){const st=retryStats(g);if(st.all)h+=`<div class="gwb"><div><b>오답 다시 풀기 · 남은 문제 ${st.left}개</b><span class="gc">틀린 문제 ${st.all}개${Object.keys(st.by).length?` · 맞힌 문제 ${triesTxt(st.by)}`:''}</span></div>${st.left?`<button type="button" class="btn main2" data-act="retry" data-gid="${g.id}">다시 풀기</button>`:'<span class="gc">🎉 다 맞혔어요</span>'}</div>`}
     const rs=walk(g.nodes,[]).filter(x=>x.n.rec&&!hasCh(x.n)).sort((a,b)=>String(b.n.rec.date||'').localeCompare(String(a.n.rec.date||''))),rk=g.id+'/#rec',ro=gOpen.has(rk);
-    if(rs.length)h+=`<div class="grec"><button type="button" data-gtog="${esc(rk)}" aria-expanded="${ro}"><span>${wg?'Day 기록 · 틀린 단어 모아 보기':'단원 기록 · 틀린 번호 모아 보기'} <small class="gc">${rs.length}개</small></span><span class="gc">${ro?'접기':'보기'}</span></button>${ro?`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}</span>${r.wrong?`<span class="w">${wg?'틀린 단어 '+esc(wordItems(r.wrong).map(x=>x.m?x.w+'('+x.m+')':x.w).join(', ')):'틀린 번호 '+esc(r.wrong)}</span>`:''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`:''}</div>`;
+    if(rs.length)h+=`<div class="grec"><button type="button" data-gtog="${esc(rk)}" aria-expanded="${ro}"><span>${wg?'Day 기록 · 틀린 단어 모아 보기':'단원 기록 · 틀린 번호 모아 보기'} <small class="gc">${rs.length}개</small></span><span class="gc">${ro?'접기':'보기'}</span></button>${ro?`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}</span>${r.wrong?`<span class="w">${wg?'틀린 단어 '+esc(wordItems(r.wrong).map(x=>x.m?x.w+'('+x.m+')':x.w).join(', ')):'틀린 번호 '+esc(r.wrong)}</span>${!wg&&r.rt?`<span class="rt">${wrongNums(r.wrong).map(q=>{const a=rtOf(r,q),sa=solvedAt(a);return `<i class="${sa?'ok':a.length?'no':''}">${esc(q)}번 ${sa?sa+'차 ✓':a.length?(a.length+1)+'차까지 ✗':'아직'}</i>`}).join('')}</span>`:''}`:''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`:''}</div>`;
   }
   if(ed)h+=`<div class="gacts"><button type="button" class="btn" data-gadd="${g.id}" data-n="">+ 항목 추가</button>${isWG(g)&&g.nodes.some(hasCh)?`<button type="button" class="btn" data-gflat="${g.id}">묶음 풀어 한 줄로</button>`:''}<button type="button" class="btn danger" data-act="delGoal" data-gid="${g.id}" style="margin:0">목표 지우기</button><button type="button" class="btn main2" data-act="doneEdit">편집 끝</button></div>`;
   return h+'</section>';
@@ -890,6 +912,38 @@ const dueTag=n=>{if(!n.due)return '';const late=!n.done&&!hasCh(n)&&endOf(n)<tod
 const setDates=(n,due,end)=>{if(due)n.due=due;else delete n.due;if(due&&end&&end>due)n.end=end;else delete n.end;
   if(n.dd){const ok=spanDays(n)>1?n.dd.filter(x=>inRange(n,x)):[];if(ok.length)n.dd=ok;else delete n.dd}};
 function wrongCount(s){let c=0;for(const t of String(s||'').split(/[,\s]+/).filter(Boolean)){const m=t.match(/^(\d+)[~-](\d+)$/);if(m){const a=+m[1],b=+m[2];c+=b>=a?b-a+1:1}else c++}return c}
+/* 오답 다시 풀기: n.rec.rt = {"7":[{d,ok}], ...}; try k = 2차, 3차 … in order; a number is done at its first ok */
+function wrongNums(s){const out=[];for(const t of String(s||'').split(/[,\s]+/).filter(Boolean)){const m=t.match(/^(\d+)[~-](\d+)$/);if(m&&+m[2]>=+m[1]&&+m[2]-+m[1]<200){for(let i=+m[1];i<=+m[2];i++)out.push(String(i))}else out.push(t)}return [...new Set(out)]}
+const rtOf=(r,q)=>(r&&r.rt&&Array.isArray(r.rt[q])?r.rt[q]:[]);
+const solvedAt=a=>{const i=a.findIndex(x=>x&&x.ok);return i<0?0:i+2};
+function retryUnits(g){return walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&x.n.rec&&x.n.rec.wrong).map(x=>({...x,qs:wrongNums(x.n.rec.wrong).map(q=>({q,a:rtOf(x.n.rec,q)}))}))}
+function retryStats(g){let all=0,left=0,by={};for(const u of retryUnits(g))for(const {a} of u.qs){all++;const k=solvedAt(a);if(!k)left++;else by[k]=(by[k]||0)+1}return {all,left,by}}
+const triesTxt=by=>Object.keys(by).sort((a,b)=>a-b).map(k=>`${k}차에 ${by[k]}개`).join(' · ');
+let xG=null,xAns={};
+function xPaint(){
+  const g=goals.find(x=>x.id===xG);if(!g)return;const all=$('xAll').checked;let n=0;
+  const html=retryUnits(g).map(u=>{const qs=u.qs.filter(x=>all||!solvedAt(x.a));if(!qs.length)return '';
+    const left=u.qs.filter(x=>!solvedAt(x.a)).length;
+    return `<section class="xu"><h3>${esc(u.n.t)}<small>${esc(u.path.slice(-2).join(' › '))} · 남은 ${left}/${u.qs.length}</small></h3><ul class="qlist xlist">${qs.map(({q,a})=>{const k=u.n.id+'|'+q,v=xAns[k],sa=solvedAt(a),nx=a.length+2;n++;
+      return `<li class="${sa?'solved':''}"><div class="qw xq"><b>${esc(q)}번</b><span class="xh"><i>1차 ✗</i>${a.map((t,i)=>`<i class="${t.ok?'ok':''}" title="${esc(t.d?md(t.d):'')}">${i+2}차 ${t.ok?'✓':'✗'}</i>`).join('')}</span><small>${sa?`${sa}차에 맞혔어요`:`이번이 ${nx}차`}</small></div><div class="qa"><button type="button" data-xa="${esc(k)}" data-v="1" aria-pressed="${v===1}" aria-label="${esc(q)}번 맞음">맞음</button><button type="button" data-xa="${esc(k)}" data-v="0" aria-pressed="${v===0}" aria-label="${esc(q)}번 틀림">틀림</button></div></li>`}).join('')}</ul></section>`}).join('');
+  $('xList').innerHTML=html||'<p class="empty" style="padding:8px 0">다시 풀 문제가 없어요. 모두 맞혔거나 아직 틀린 번호를 적은 단원이 없어요.</p>';
+  const m=Object.values(xAns),c=m.filter(v=>v===1).length;
+  $('xSum').textContent=m.length?`${m.length}문제 채점 · 맞음 ${c}개`:'푼 문제만 맞음·틀림을 눌러요. 누르지 않은 문제는 그대로 남아요.';
+}
+function openRetry(gid){const g=goals.find(x=>x.id===gid);if(!g)return;xG=gid;xAns={};$('xAll').checked=false;$('xDate').value=today();$('xSub').textContent=`${KIDS[g.kid].name} · ${g.title}`;$('xf').setAttribute('style',KIDS[g.kid].v);xPaint();$('xSheet').classList.add('open')}
+const closeRetry=()=>$('xSheet').classList.remove('open');
+$('xList').onclick=e=>{const b=e.target.closest('[data-xa]');if(!b)return;const k=b.dataset.xa,v=+b.dataset.v;if(xAns[k]===v)delete xAns[k];else xAns[k]=v;xPaint()};
+$('xAll').onchange=xPaint;$('xCancel').onclick=closeRetry;
+$('xSheet').onclick=e=>{if(e.target===$('xSheet'))closeRetry()};
+$('xf').onsubmit=e=>{
+  e.preventDefault();const ks=Object.keys(xAns);if(!ks.length){$('xSum').textContent='맞음·틀림을 하나 이상 눌러 주세요.';return}
+  const ans={...xAns},gid=xG,d=$('xDate').value||today();closeRetry();
+  mutGoal(gid,g=>{let c=0;const by={};
+    for(const k of ks){const i=k.indexOf('|'),id=k.slice(0,i),q=k.slice(i+1),r=findNode(g.nodes,id);if(!r||!r.n.rec)continue;
+      const rec=r.n.rec;rec.rt={...(rec.rt||{})};const a=(rec.rt[q]||[]).concat({d,ok:ans[k]});rec.rt[q]=a;
+      if(ans[k]===1){c++;const sa=solvedAt(a);by[sa]=(by[sa]||0)+1}}
+    return `${ks.length}문제 중 ${c}개 맞았어요${c?` (${triesTxt(by)})`:''}`});
+};
 let rG=null,rN=null,rCorrectE=false;
 function rPaint(){const t=num($('rTotal').value),c=num($('rCorrect').value);$('rPct').textContent=t&&c!=null&&c<=t?Math.round(c/t*100)+'%':'–'}
 function openRec(gid,id){
@@ -928,7 +982,7 @@ $('rf').onsubmit=e=>{
   if(c!=null&&c>t){$('rErr').textContent='맞은 개수가 문제 수보다 많아요.';return}
   const gid=rG,id=rN;closeRec();
   mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r)return false;const n=r.n;
-    const rec={};if(date)rec.date=date;if(t!=null)rec.total=t;if(c!=null)rec.correct=c;if(wr)rec.wrong=wr;if(memo)rec.memo=memo;
+    const rec={};if(date)rec.date=date;if(t!=null)rec.total=t;if(c!=null)rec.correct=c;if(wr)rec.wrong=wr;if(memo)rec.memo=memo;if(wr&&n.rec&&n.rec.rt){const keep=wrongNums(wr),rt={};for(const q of keep)if(Array.isArray(n.rec.rt[q]))rt[q]=n.rec.rt[q];if(Object.keys(rt).length)rec.rt=rt}
     if(t!=null||c!=null||wr||memo)n.rec=rec;else delete n.rec;
     setDates(n,due,end);
     if(done!==!!n.done){n.done=done;n.doneAt=done?Date.now():null}
@@ -1182,7 +1236,7 @@ $('f').onsubmit=async e=>{
   }catch(err){fail(err)}finally{$('fSave').disabled=false}
 };
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();$('gSheet').classList.remove('open');$('rSheet').classList.remove('open');$('qSheet').classList.remove('open')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();$('gSheet').classList.remove('open');$('rSheet').classList.remove('open');$('qSheet').classList.remove('open');closeRetry()}});
 
 /* ---------- actions ---------- */
 let undo=null,tmr=0;
@@ -1207,6 +1261,7 @@ $('view').addEventListener('click',async e=>{
     if(act==='editGoal'){gEdit=b.dataset.gid;render()}
     if(act==='doneEdit'){gEdit=null;render()}
     if(act==='quiz')openQuiz(b.dataset.gid);
+    if(act==='retry')openRetry(b.dataset.gid);
     if(act==='delGoal'){const g=goals.find(x=>x.id===b.dataset.gid);if(g&&confirm(`'${g.title}' 목표를 지울까요?`)){gEdit=null;await dropGoal(g.id);toast(`'${g.title}' 목표를 지웠어요`,()=>putGoal(g))}}
     if(act==='quick')openForm(null,{kid:b.dataset.kid,sub:b.dataset.sub});
     if(act==='study')openStudy(b.dataset.kid,b.dataset.d);
