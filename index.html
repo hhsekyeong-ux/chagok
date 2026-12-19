@@ -350,6 +350,7 @@ span.gcar{visibility:hidden}
 .grl li:first-child{border-top:0}
 .grl b{font-weight:700}
 .grl .w{grid-column:1/-1;font-size:13px;color:var(--red);font-weight:600}
+.grl .stk{justify-self:start;margin-top:3px;padding:2px 8px;border-radius:6px;font-weight:800;background:color-mix(in srgb,var(--red) 14%,transparent)}
 .grl .ok{grid-column:1/-1;font-size:13px;font-weight:700;color:light-dark(#1d7a3e,#6fd394)}
 .grl .m{grid-column:1/-1;font-size:13px;color:var(--soft)}
 .grl .d{font-size:12px;color:var(--soft);font-weight:600}
@@ -844,7 +845,7 @@ function goalCard(g){
   const meta=[];
   if(g.due){const left=Math.round((parse(g.due)-parse(today()))/864e5);meta.push(left>0?`${md(g.due)}까지 · D-${left}`:left===0?`${md(g.due)} 목표일 오늘`:`${md(g.due)} 목표일 지남`);if(left>0&&rest>0)meta.push(left>=14?`일주일에 ${Math.ceil(rest*7/left)}개씩`:`하루 ${Math.ceil(rest/left)}개씩`)}
   if(L.length)meta.push(`남은 것 ${rest}개`);
-  const gr=rate(L);if(gr!=null)meta.push(`정답률 ${gr}%`);
+  const gr=rate(L),gr2=reRate(L);if(gr!=null)meta.push(`정답률 ${gr}%${gr2!=null&&gr2!==gr?` → 2차 후 ${gr2}%`:''}`);
   let h=`<section class="goal" style="${KIDS[g.kid].v}">`;
   if(ed)h+=`<div class="gedit"><div><div class="lbl">누구 목표</div><div class="pick who">${Object.entries(KIDS).map(([id,k])=>`<button type="button" style="${k.v}" data-gkid="${id}" data-gid="${g.id}" aria-pressed="${id===g.kid}">${esc(k.name)}</button>`).join('')}</div></div><div><div class="lbl">이모지</div><div class="pick gemo">${GEMO.map(e=>`<button type="button" data-gemo="${g.id}" data-e="${e}" aria-pressed="${e===gEmo(g)}" aria-label="이모지 ${e}">${e}</button>`).join('')}</div></div><label>목표 이름<input id="gt-${g.id}" data-gtitle="${g.id}" value="${esc(g.title)}" maxlength="40"></label><label>목표일 (선택)<input type="date" id="gd-${g.id}" data-gdue="${g.id}" value="${esc(g.due||'')}"></label></div>`;
   else h+=`<div class="ghd"><div><h3>${gEmo(g)} ${esc(g.title)}</h3>${meta.length?`<div class="gmeta">${meta.join(' · ')}</div>`:''}</div><div style="display:flex;align-items:center;gap:6px"><span class="gpct">${p}%<small>${d}/${L.length}</small></span><button type="button" class="link" data-act="editGoal" data-gid="${g.id}">편집</button></div></div>`;
@@ -866,8 +867,8 @@ function goalCard(g){
     const cur=tabs.some(t=>t[0]===gTab[g.id])?gTab[g.id]:'';
     h+=`<div class="gtabs">${tabs.map(([k,l,c])=>`<button type="button" data-gtab="${g.id}" data-k="${k}" aria-pressed="${k===cur}">${l} <small>${c}</small></button>`).join('')}</div>`;
     if(cur==='tree')h+=`<ul class="gtree">${g.nodes.map(n=>nodeHtml(g,n,false)).join('')}</ul>`;
-    if(cur==='stuck')h+=`<ul class="grl">${st.map(({n,path})=>`<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="w">끝까지 틀린 번호 ${esc(n.rec.re.wrong)}</span></li>`).join('')}</ul>`;
-    if(cur==='rec')h+=`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · 1차 <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}${rePct(r)!=null?` → 2차 후 <b>${rePct(r)}%</b>`:''}</span>${r.wrong?`<span class="w">${wg?'틀린 단어 '+esc(wordItems(r.wrong).map(x=>x.m?x.w+'('+x.m+')':x.w).join(', ')):'틀린 번호 '+esc(r.wrong)}</span>`:''}${!wg&&r.re?(r.re.wrong?`<span class="w">끝까지 틀린 번호 ${esc(r.re.wrong)}</span>`:'<span class="ok">✓ 2차까지 다시 풀어 모두 고쳤어요</span>'):''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`;
+    if(cur==='stuck')h+=`<ul class="grl">${st.map(({n,path})=>`<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="w stk">끝까지 틀린 번호 ${esc(n.rec.re.wrong)}</span></li>`).join('')}</ul>`;
+    if(cur==='rec')h+=`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · 1차 <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}${rePct(r)!=null?` → 2차 후 <b>${rePct(r)}%</b>`:''}</span>${r.wrong?`<span class="w">${wg?'틀린 단어 '+esc(wordItems(r.wrong).map(x=>x.m?x.w+'('+x.m+')':x.w).join(', ')):'틀린 번호 '+esc(r.wrong)}</span>`:''}${!wg&&r.re?(r.re.wrong?`<span class="w stk">끝까지 틀린 번호 ${esc(r.re.wrong)}</span>`:'<span class="ok">✓ 2차까지 다시 풀어 모두 고쳤어요</span>'):''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`;
   }
   if(ed)h+=`<div class="gacts"><button type="button" class="btn" data-gadd="${g.id}" data-n="">+ 항목 추가</button>${isWG(g)&&g.nodes.some(hasCh)?`<button type="button" class="btn" data-gflat="${g.id}">묶음 풀어 한 줄로</button>`:''}${canRegroup(g)?`<button type="button" class="btn" data-gstep="${g.id}">${esc((walk(g.nodes,[]).find(x=>isStep(x.n))||{n:{t:'첫 단계'}}).n.t)} 먼저 전부 풀기</button>`:''}<button type="button" class="btn danger" data-act="delGoal" data-gid="${g.id}" style="margin:0">목표 지우기</button><button type="button" class="btn main2" data-act="doneEdit">편집 끝</button></div>`;
   return h+'</section>';
@@ -878,7 +879,7 @@ function nodeHtml(g,n,ed){
   h+=has?`<button type="button" class="gcar" data-gtog="${esc(key)}" aria-expanded="${open}" aria-label="${esc(n.t)} ${open?'접기':'펼치기'}">›</button>`:'<span class="gcar"></span>';
   h+=`<button type="button" class="gck${has&&a&&!full?' part':''}" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="${full}" aria-label="${esc(n.t)} ${full?'완료 취소':'완료'}">${CHK}</button>`;
   if(ed)h+=`<input class="gin" id="gi-${g.id}-${n.id}" data-gname="${g.id}" data-n="${n.id}" value="${esc(n.t)}" maxlength="40" aria-label="항목 이름"><button type="button" class="gmini" data-gup="${g.id}" data-n="${n.id}" aria-label="위로">↑</button><button type="button" class="gmini" data-gadd="${g.id}" data-n="${n.id}" aria-label="${esc(n.t)} 아래에 하위 항목 추가">+</button><button type="button" class="gmini del" data-gdel="${g.id}" data-n="${n.id}" aria-label="${esc(n.t)} 지우기">✕</button>`;
-  else{const pr=has?rate(L):null;h+=`<button type="button" class="gt" ${has?`data-gtog="${esc(key)}"`:`data-grec="${g.id}" data-n="${n.id}"`}>${esc(n.t)}${dueTag(n)}${!has&&n.rec&&n.rec.wrong?`<small>${isWG(g)?'틀린 단어 '+esc(wordItems(n.rec.wrong).map(x=>x.w).join(', ')):'틀린 번호 '+esc(n.rec.wrong)}</small>`:''}</button>${has?`${pr!=null?`<span class="gsc${pr<70?' low':''}">${pr}%</span>`:''}<span class="gc">${a}/${L.length}</span>`:recBadge(n)}`}
+  else{const pr=has?rate(L):null,pr2=has?reRate(L):null;h+=`<button type="button" class="gt" ${has?`data-gtog="${esc(key)}"`:`data-grec="${g.id}" data-n="${n.id}"`}>${esc(n.t)}${dueTag(n)}${!has&&n.rec&&n.rec.wrong?`<small>${isWG(g)?'틀린 단어 '+esc(wordItems(n.rec.wrong).map(x=>x.w).join(', ')):'틀린 번호 '+esc(n.rec.wrong)}</small>`:''}</button>${has?`${pr!=null?`<span class="gsc${pr<70?' low':''}">${pr}%${pr2!=null&&pr2!==pr?`<small>→${pr2}%</small>`:''}</span>`:''}<span class="gc">${a}/${L.length}</span>`:recBadge(n)}`}
   h+='</div>';
   if(ed)h+=`<div class="gnd"><span>날짜</span><input type="date" id="gn-${g.id}-${n.id}" data-gnd="${g.id}" data-n="${n.id}" value="${esc(n.due||'')}" aria-label="${esc(n.t)} 할 날짜"><span>~</span><input type="date" id="ge-${g.id}-${n.id}" data-gnde="${g.id}" data-n="${n.id}" value="${esc(n.end||'')}" aria-label="${esc(n.t)} 끝나는 날">${n.due?`<button type="button" class="gnx" data-gnx="${g.id}" data-n="${n.id}" aria-label="${esc(n.t)} 날짜 빼기">✕</button>`:''}</div>`;
   if(open)h+=`<ul>${n.ch.map(c=>nodeHtml(g,c,ed)).join('')}</ul>`;
@@ -892,6 +893,9 @@ const rate=list=>{let t=0,c=0;for(const x of list)if(recOk(x.rec)){t+=+x.rec.tot
 const firstWrong=r=>Math.max(0,+r.total-+r.correct);
 const stuckN=r=>Math.min(wrongCount(r.re&&r.re.wrong),firstWrong(r));
 const rePct=r=>recOk(r)&&r.re?Math.round((+r.total-stuckN(r))/+r.total*100):null;
+/* rate after 2차 over several units: retried units count their fixed problems, the others keep their 1차 score.
+   null when no unit in the list has a retry */
+const reRate=list=>{let t=0,c=0,any=false;for(const x of list)if(recOk(x.rec)){t+=+x.rec.total;if(x.rec.re){any=true;c+=+x.rec.total-stuckN(x.rec)}else c+=+x.rec.correct}return any&&t?Math.round(c/t*100):null};
 const recBadge=n=>{if(!recOk(n.rec))return '';const p=Math.round(n.rec.correct/n.rec.total*100),q=rePct(n.rec);return `<span class="gsc${p<70?' low':''}">${p}%${q!=null&&q!==p?`<small>→${q}%</small>`:''}</span>`};
 function walk(nodes,path){return nodes.flatMap(n=>[{n,path}].concat(hasCh(n)?walk(n.ch,path.concat(n.t)):[]))}
 /* 단어책 목표: 틀린 단어를 적고, 모인 단어로 오답 누적 테스트를 봐요 */
