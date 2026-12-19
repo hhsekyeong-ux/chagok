@@ -123,6 +123,9 @@ ul{list-style:none;margin:0;padding:0}
 .wl.done .wtag{text-decoration:none}
 .wl.done .wtx{color:var(--soft);text-decoration:line-through}
 .wnone{color:var(--soft);font-size:14px;margin:2px 0}
+.wempty{margin-left:6px;font-size:12px;color:var(--soft);opacity:.8}
+.wd.wfree .wdb{display:none}
+.wd.wfree .wdh{border-bottom:0}
 .wsub{font-size:12px;font-weight:700;color:var(--soft);margin:8px 0 0}
 .wl .kn,.wl .sc{white-space:nowrap}
 .wl .sc::before{content:" · "}
@@ -214,7 +217,7 @@ input:focus,textarea:focus{border-color:color-mix(in srgb,var(--ink) 25%,transpa
  .fab{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 76px)}
 }
 @media(min-width:760px){.savebar{bottom:20px}.toast{bottom:96px}}
-@media(max-width:600px){h1{font-size:28px}.top .seg{width:100%}.top .seg button{flex:1}.sheet{place-items:end center;padding:0}.panel{border-radius:24px 24px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom));max-height:92%}.row2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){h1{font-size:24px}.date{font-size:14px;margin-top:2px}.top{gap:10px;margin-bottom:12px}.hero{padding:16px 16px 14px;border-radius:20px}.stats b{font-size:38px}.stats{margin-top:10px}.prog{margin-top:14px}.qs{margin-top:12px;padding-top:12px}.goal{padding:14px;gap:10px}.top .seg{width:100%}.top .seg button{flex:1}.sheet{place-items:end center;padding:0}.panel{border-radius:24px 24px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom));max-height:92%}.row2{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.prog i,.chk span{transition:none}}
 .login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px 16px}
 .lbox{width:min(400px,100%);display:grid;gap:18px}
@@ -287,6 +290,8 @@ input:focus,textarea:focus{border-color:color-mix(in srgb,var(--ink) 25%,transpa
  .app.weekwide .wk7{grid-template-columns:repeat(7,minmax(0,1fr));gap:0;background:var(--card);border-radius:18px;overflow:hidden}
  .app.weekwide .wd{border-radius:0;border-left:1px solid var(--line)}
  .app.weekwide .wd:first-child{border-left:0}
+ .app.weekwide .wempty{display:none}
+ .app.weekwide .wd.wfree .wdh{border-bottom:1px solid var(--line)}
  .app.weekwide .wd.now{box-shadow:none;background:light-dark(#f6fbf8,#151d19)}
  .app.weekwide .wdb{min-height:260px;padding:10px 8px}
 }
@@ -333,6 +338,11 @@ span.gcar{visibility:hidden}
 .gsc small{margin-left:3px;font-size:11px;font-weight:700;color:var(--c)}
 .gsc.low{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
 .gt small{display:block;font-size:12px;font-weight:600;color:var(--soft);text-decoration:none}
+.gtabs{display:flex;flex-wrap:wrap;gap:6px}
+.gtabs button{min-height:34px;padding:0 12px;border:0;border-radius:99px;background:var(--fill);font-size:13px;font-weight:700;color:var(--soft)}
+.gtabs button small{font-weight:600;opacity:.75;margin-left:2px}
+.gtabs button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--ink)}
+@media(max-width:600px){.goal{padding:14px;gap:10px}.ghd h3{font-size:17px}.gpct{font-size:21px}}
 .grec{border-top:1px solid var(--line);padding-top:4px}
 .grec>button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;font-weight:800;font-size:14px;color:var(--ink);min-height:40px;padding:0}
 .grl{list-style:none;margin:0;padding:0;display:grid}
@@ -462,8 +472,8 @@ span.gcar{visibility:hidden}
     <label><span id="rWrongL">틀린 문제 번호</span><textarea id="rWrong" maxlength="3000" rows="2" style="min-height:60px"></textarea></label>
     <p class="hint" id="rHint" style="margin:-8px 0 0"></p>
     <div id="rReBox" style="display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--fill)">
-      <label class="ck"><input id="rRe" type="checkbox"><span>틀린 문제를 다시 풀었어요</span></label>
-      <div id="rReIn" hidden><label>다시 풀어도 틀린 번호 (모두 맞혔으면 비워 두세요)<textarea id="rReWrong" maxlength="1000" rows="2" style="min-height:52px" placeholder="예: 7, 12"></textarea></label><p class="hint" id="rReHint" style="margin:6px 0 0"></p></div>
+      <label class="ck"><input id="rRe" type="checkbox"><span>틀린 문제를 다시 풀었어요 (2차까지)</span></label>
+      <div id="rReIn" hidden><label>2차까지 다시 풀어도 틀린 번호 (모두 맞혔으면 비워 두세요)<textarea id="rReWrong" maxlength="1000" rows="2" style="min-height:52px" placeholder="예: 7, 12"></textarea></label><p class="hint" id="rReHint" style="margin:6px 0 0"></p></div>
     </div>
     <div class="row2"><label>할 날짜 (계획)<input id="rDue" type="date"></label><label>끝나는 날 (여러 날이면)<input id="rEnd" type="date"></label></div>
     <button type="button" class="link" id="rNoDate" style="justify-self:start;margin-top:-8px">날짜 빼기 (일정에서 없애기)</button>
@@ -729,7 +739,7 @@ function weekView(){
   const kids=ks(),t=today(),two=kids.length>1;
   const BOOK='<svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 2h12v-4"/></svg>';
   const wstat=h=>{const p=pctOf(h);if(h.done)return p!=null?[p+'점','ok']:['완료','ok'];return h.due<t?['미응시','miss']:['대기','wait']};
-  let html=`<h2 class="sh" style="margin-top:0"><span>${wk.getMonth()+1}월 ${wk.getDate()}일 – ${add(wk,6).getMonth()+1}월 ${add(wk,6).getDate()}일</span><span class="nav"><button type="button" data-wk="-7" aria-label="지난주">‹</button><button type="button" class="link" data-wk="0" style="font-size:14px">이번 주</button><button type="button" data-wk="7" aria-label="다음주">›</button></span></h2><p class="whint">수업을 누르면 그날만 결석으로 표시돼요. 숙제·목표 카드는 길게 눌러(컴퓨터는 끌어서) 다른 날로 옮길 수 있어요.</p>`;
+  let html=`<h2 class="sh" style="margin-top:0"><span>${wk.getMonth()+1}월 ${wk.getDate()}일 – ${add(wk,6).getMonth()+1}월 ${add(wk,6).getDate()}일</span><span class="nav"><button type="button" data-wk="-7" aria-label="지난주">‹</button><button type="button" class="link" data-wk="0" style="font-size:14px">이번 주</button><button type="button" data-wk="7" aria-label="다음주">›</button></span></h2><p class="whint">카드를 길게 눌러 다른 날로 옮겨요 · 수업을 누르면 결석</p>`;
   const wkMin=kids.map(kid=>[kid,studyMin(kid,ymd(wk),ymd(add(wk,6)))]).filter(x=>x[1]);
   if(wkMin.length)html+=`<p class="whint" style="color:var(--ink);font-weight:700">📚 이 주 공부 ${wkMin.map(([kid,m])=>`${esc(KIDS[kid].name)} ${hm(m)}`).join(' · ')}</p>`;
   html+='<div class="wk7">';
@@ -739,14 +749,14 @@ function weekView(){
     const its=items.filter(h=>kids.includes(h.kid)&&h.due===d).sort(order);
     const words=its.filter(isWord),hws=its.filter(h=>!isWord(h));
     const gis=goals.filter(g=>kids.includes(g.kid)).flatMap(g=>walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&inRange(x.n,d)).map(x=>({g,...x})));
-    html+=`<section class="wd${d===t?' now':''}" data-day="${d}"><header class="wdh"><b>${WD[dd.getDay()]}</b><span>${dd.getMonth()+1}/${dd.getDate()}</span>${d===t?'<em>오늘</em>':''}<button type="button" class="wadd" data-addday="${d}" aria-label="${md(d)} 숙제 추가">+</button></header><div class="wdb">`;
-    const sts=kids.map(kid=>[kid,studyMin(kid,d)]).filter(x=>x[1]);
+    const sts=kids.map(kid=>[kid,studyMin(kid,d)]).filter(x=>x[1]),empty=!cls.length&&!its.length&&!gis.length&&!sts.length;
+    /* an empty day is just its header line */
+    html+=`<section class="wd${d===t?' now':''}${empty?' wfree':''}" data-day="${d}"><header class="wdh"><b>${WD[dd.getDay()]}</b><span>${dd.getMonth()+1}/${dd.getDate()}</span>${d===t?'<em>오늘</em>':''}${empty?'<small class="wempty">일정 없음</small>':''}<button type="button" class="wadd" data-addday="${d}" aria-label="${md(d)} 숙제 추가">+</button></header><div class="wdb">`;
     html+=sts.map(([kid,m])=>`<button type="button" class="wstudy" style="${KIDS[kid].v}" data-act="study" data-kid="${kid}" data-d="${d}">📚 ${two?esc(KIDS[kid].name)+' ':'공부 '}${hm(m)}</button>`).join('');
-    if(!cls.length&&!its.length&&!gis.length&&!sts.length)html+='<p class="wnone" style="text-align:center;margin:18px 0">일정 없음</p>';
-    if(cls.length)html+='<p class="wsec">수업</p>'+cls.map(({kid,s})=>{const k=skipKey(d,kid,s.sub),off=!!skips[k];return `<button type="button" class="wcls${off?' skip':''}" style="${KIDS[kid].v}" data-skip="${esc(k)}" data-label="${esc(md(d)+' '+KIDS[kid].name+' '+s.sub)}" aria-pressed="${off}" aria-label="${esc(KIDS[kid].name+' '+s.sub)} ${off?'결석 취소':'결석으로 표시'}"><i class="wdot"></i>${s.start?`<em>${esc(s.start)}</em>`:''}<span>${esc(s.sub)}${two?` <small>${esc(KIDS[kid].name)}</small>`:''}</span>${off?'<span class="abs">결석</span>':''}</button>`}).join('');
+    if(cls.length)html+=cls.map(({kid,s})=>{const k=skipKey(d,kid,s.sub),off=!!skips[k];return `<button type="button" class="wcls${off?' skip':''}" style="${KIDS[kid].v}" data-skip="${esc(k)}" data-label="${esc(md(d)+' '+KIDS[kid].name+' '+s.sub)}" aria-pressed="${off}" aria-label="${esc(KIDS[kid].name+' '+s.sub)} ${off?'결석 취소':'결석으로 표시'}"><i class="wdot"></i>${s.start?`<em>${esc(s.start)}</em>`:''}<span>${esc(s.sub)}${two?` <small>${esc(KIDS[kid].name)}</small>`:''}</span>${off?'<span class="abs">결석</span>':''}</button>`}).join('');
     if(words.length)html+=`<p class="wsec amber">${BOOK}단어 테스트</p>`+words.map(h=>{const [lab,cl]=wstat(h);return `<button type="button" class="wcard word" data-act="word" data-id="${esc(h.id)}" style="${KIDS[h.kid].v}"><span class="wtop"><b>${two?esc(KIDS[h.kid].name):'단어'}</b><span class="wst ${cl}">${lab}</span></span><span class="wtxt">${esc(h.text||'단어 테스트')}</span></button>`}).join('');
-    if(hws.length)html+='<p class="wsec">숙제 마감</p>'+hws.map(h=>`<div class="wcard hw${h.done?' done':''}" style="${KIDS[h.kid].v}" data-mv="h:${esc(h.id)}" data-from="${d}"><button type="button" class="wck" data-act="tick" data-id="${esc(h.id)}" aria-pressed="${!!h.done}" aria-label="${esc(h.text)} 완료">${CHK}</button><button type="button" class="wbody" data-act="edit" data-id="${esc(h.id)}"><span class="wtop">${two?`<b>${esc(KIDS[h.kid].name)}</b> · `:''}${isTask(h)?'할 일':esc(h.sub)}</span><span class="wtxt">${esc(h.text)}</span></button></div>`).join('');
-    if(gis.length)html+='<p class="wsec">목표</p>'+gis.map(({g,n,path})=>`<div class="wcard hw${dayDone(n,d)?' done':''}" style="${KIDS[g.kid].v}" data-mv="g:${g.id}:${n.id}" data-from="${d}"><button type="button" class="wck" data-gtick="${g.id}" data-n="${n.id}"${spanDays(n)>1?` data-gday="${d}"`:''} aria-pressed="${dayDone(n,d)}" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="wbody" data-grec="${g.id}" data-n="${n.id}"><span class="wtop">${two?`<b>${esc(KIDS[g.kid].name)}</b> · `:''}${gEmo(g)} ${esc(g.title)}</span><span class="wtxt">${esc(path.slice(-1).concat(n.t).join(' › '))}${spanDays(n)>1?`<small class="gday">${dayLab(n,d)}</small>`:''}</span></button></div>`).join('');
+    if(hws.length)html+=hws.map(h=>`<div class="wcard hw${h.done?' done':''}" style="${KIDS[h.kid].v}" data-mv="h:${esc(h.id)}" data-from="${d}"><button type="button" class="wck" data-act="tick" data-id="${esc(h.id)}" aria-pressed="${!!h.done}" aria-label="${esc(h.text)} 완료">${CHK}</button><button type="button" class="wbody" data-act="edit" data-id="${esc(h.id)}"><span class="wtop">${two?`<b>${esc(KIDS[h.kid].name)}</b> · `:''}${isTask(h)?'할 일':esc(h.sub)}</span><span class="wtxt">${esc(h.text)}</span></button></div>`).join('');
+    if(gis.length)html+=gis.map(({g,n,path})=>`<div class="wcard hw${dayDone(n,d)?' done':''}" style="${KIDS[g.kid].v}" data-mv="g:${g.id}:${n.id}" data-from="${d}"><button type="button" class="wck" data-gtick="${g.id}" data-n="${n.id}"${spanDays(n)>1?` data-gday="${d}"`:''} aria-pressed="${dayDone(n,d)}" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="wbody" data-grec="${g.id}" data-n="${n.id}"><span class="wtop">${two?`<b>${esc(KIDS[g.kid].name)}</b> · `:''}${gEmo(g)} ${esc(g.title)}</span><span class="wtxt">${esc(path.slice(-1).concat(n.t).join(' › '))}${spanDays(n)>1?`<small class="gday">${dayLab(n,d)}</small>`:''}</span></button></div>`).join('');
     html+='</div></section>';
   }
   return html+'</div>';
@@ -756,6 +766,8 @@ function weekView(){
 /* goal {kid,title,due,par,nodes:[{id,t,done,doneAt,ch:[...]}],created}. A node with children is done when all its leaves are. */
 let goals=[],goalColl=null,gEdit=null,gFocus=null,gOpen=new Set();const GK='hw-goals';
 try{gOpen=new Set(JSON.parse(localStorage.getItem('hw-gopen')||'[]'))}catch(e){}
+let gTab={};try{gTab=JSON.parse(localStorage.getItem('hw-gtab')||'{}')||{}}catch(e){}
+const saveTab=()=>{try{localStorage.setItem('hw-gtab',JSON.stringify(gTab))}catch(e){}};
 const saveOpen=()=>{try{localStorage.setItem('hw-gopen',JSON.stringify([...gOpen].slice(-500)))}catch(e){}};
 const okNode=n=>n&&typeof n.id==='string'&&typeof n.t==='string'&&(n.ch==null||(Array.isArray(n.ch)&&n.ch.every(okNode)));
 const okGoal=g=>g&&typeof g.id==='string'&&g.kid in KIDS&&typeof g.title==='string'&&Array.isArray(g.nodes)&&g.nodes.every(okNode);
@@ -839,19 +851,22 @@ function goalCard(g){
   if(!ed&&L.length){
     const roots=g.par?g.nodes.filter(hasCh):[];
     const nx=(roots.length>1?roots.map(r=>nextLeaf(r.ch,[r.t])):[nextLeaf(g.nodes,[])]).filter(Boolean);
-    if(nx.length)h+=`<div class="gnext"><p>다음 할 일 · 이름을 누르면 점수를 기록해요</p>${nx.map(({n,path})=>`<div class="gnr"><button type="button" class="gck" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="false" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="gt" data-grec="${g.id}" data-n="${n.id}">${path.length?`<span class="gpath">${esc(path.join(' › '))}</span>`:''}${esc(n.t)}${dueTag(n)}</button>${recBadge(n)}</div>`).join('')}</div>`;
+    if(nx.length)h+=`<div class="gnext"><p>다음 할 일</p>${nx.map(({n,path})=>`<div class="gnr"><button type="button" class="gck" data-gtick="${g.id}" data-n="${n.id}" aria-pressed="false" aria-label="${esc(n.t)} 완료">${CHK}</button><button type="button" class="gt" data-grec="${g.id}" data-n="${n.id}">${path.length?`<span class="gpath">${esc(path.join(' › '))}</span>`:''}${esc(n.t)}${dueTag(n)}</button>${recBadge(n)}</div>`).join('')}</div>`;
     else h+='<p class="gyay">🎉 다 끝냈어요!</p>';
   }
-  if(g.nodes.length)h+=`<ul class="gtree">${g.nodes.map(n=>nodeHtml(g,n,ed)).join('')}</ul>`;
-  else if(!ed)h+='<p class="hint" style="margin:0">편집을 눌러 해야 할 일을 넣어 주세요.</p>';
-  if(!ed){
-    const wg=isWG(g);if(wg){const bank=wordBank(g),left=bank.filter(e=>!e.done).length,lt=(g.qt||[]).slice(-1)[0];h+=`<div class="gwb"><div><b>오답 단어장 ${bank.length}개</b><span class="gc">외운 단어 ${bank.length-left}개${lt?` · 최근 누적 테스트 ${md(lt.d)} ${Math.round(lt.c/lt.t*100)}%`:''}</span></div>${bank.length?`<button type="button" class="btn main2" data-act="quiz" data-gid="${g.id}">누적 테스트</button>`:''}</div>`;if(!bank.length)h=h.replace(/<span class="gc">외운 단어 0개<\/span>/,'<span class="gc">Day 이름을 눌러 틀린 단어를 적으면 여기에 모여요</span>')}
-    const rs=walk(g.nodes,[]).filter(x=>x.n.rec&&!hasCh(x.n)).sort((a,b)=>String(b.n.rec.date||'').localeCompare(String(a.n.rec.date||''))),rk=g.id+'/#rec',ro=gOpen.has(rk);
-    if(rs.length)h+=`<div class="grec"><button type="button" data-gtog="${esc(rk)}" aria-expanded="${ro}"><span>${wg?'Day 기록 · 틀린 단어 모아 보기':'단원 기록 · 틀린 번호 모아 보기'} <small class="gc">${rs.length}개</small></span><span class="gc">${ro?'접기':'보기'}</span></button>${ro?`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · 1차 <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}${rePct(r)!=null?` → 다시 풀기 후 <b>${rePct(r)}%</b>`:''}</span>${r.wrong?`<span class="w">${wg?'틀린 단어 '+esc(wordItems(r.wrong).map(x=>x.m?x.w+'('+x.m+')':x.w).join(', ')):'틀린 번호 '+esc(r.wrong)}</span>`:''}${!wg&&r.re?`<span class="w">${r.re.wrong?'끝까지 틀린 번호 '+esc(r.re.wrong):'다시 풀어서 모두 고쳤어요'}</span>`:''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`:''}</div>`;
-    /* problems still wrong after the retry: what to review before a test */
-    const st=wg?[]:walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&x.n.rec&&x.n.rec.re&&x.n.rec.re.wrong),sk=g.id+'/#stuck',so=gOpen.has(sk);
-    if(st.length){const tot=st.reduce((a,x)=>a+wrongCount(x.n.rec.re.wrong),0);
-      h+=`<div class="grec"><button type="button" data-gtog="${esc(sk)}" aria-expanded="${so}"><span>끝까지 틀린 문제 · 복습할 것 <small class="gc">${tot}문제</small></span><span class="gc">${so?'접기':'보기'}</span></button>${so?`<ul class="grl">${st.map(({n,path})=>`<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="w">${esc(n.rec.re.wrong)}</span></li>`).join('')}</ul>`:''}</div>`}
+  if(ed){if(g.nodes.length)h+=`<ul class="gtree">${g.nodes.map(n=>nodeHtml(g,n,ed)).join('')}</ul>`}
+  else if(!g.nodes.length)h+='<p class="hint" style="margin:0">편집을 눌러 해야 할 일을 넣어 주세요.</p>';
+  else{
+    /* the card shows only the summary and 다음 할 일; the full list, records and review list open one at a time */
+    const wg=isWG(g);if(wg&&wordBank(g).length){const bank=wordBank(g),left=bank.filter(e=>!e.done).length,lt=(g.qt||[]).slice(-1)[0];h+=`<div class="gwb"><div><b>오답 단어장 ${bank.length}개</b><span class="gc">외운 단어 ${bank.length-left}개${lt?` · 최근 누적 테스트 ${md(lt.d)} ${Math.round(lt.c/lt.t*100)}%`:''}</span></div>${bank.length?`<button type="button" class="btn main2" data-act="quiz" data-gid="${g.id}">누적 테스트</button>`:''}</div>`;if(!bank.length)h=h.replace(/<span class="gc">외운 단어 0개<\/span>/,'<span class="gc">Day 이름을 눌러 틀린 단어를 적으면 여기에 모여요</span>')}
+    const rs=walk(g.nodes,[]).filter(x=>x.n.rec&&!hasCh(x.n)).sort((a,b)=>String(b.n.rec.date||'').localeCompare(String(a.n.rec.date||'')));
+    const st=wg?[]:walk(g.nodes,[]).filter(x=>!hasCh(x.n)&&x.n.rec&&x.n.rec.re&&x.n.rec.re.wrong),tot=st.reduce((a,x)=>a+wrongCount(x.n.rec.re.wrong),0);
+    const tabs=[['tree','전체 목록',L.length]];if(rs.length)tabs.push(['rec',wg?'Day 기록':'단원 기록',rs.length]);if(st.length)tabs.push(['stuck','복습할 문제',tot]);
+    const cur=tabs.some(t=>t[0]===gTab[g.id])?gTab[g.id]:'';
+    h+=`<div class="gtabs">${tabs.map(([k,l,c])=>`<button type="button" data-gtab="${g.id}" data-k="${k}" aria-pressed="${k===cur}">${l} <small>${c}</small></button>`).join('')}</div>`;
+    if(cur==='tree')h+=`<ul class="gtree">${g.nodes.map(n=>nodeHtml(g,n,false)).join('')}</ul>`;
+    if(cur==='stuck')h+=`<ul class="grl">${st.map(({n,path})=>`<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="w">끝까지 틀린 번호 ${esc(n.rec.re.wrong)}</span></li>`).join('')}</ul>`;
+    if(cur==='rec')h+=`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · 1차 <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}${rePct(r)!=null?` → 2차 후 <b>${rePct(r)}%</b>`:''}</span>${r.wrong?`<span class="w">${wg?'틀린 단어 '+esc(wordItems(r.wrong).map(x=>x.m?x.w+'('+x.m+')':x.w).join(', ')):'틀린 번호 '+esc(r.wrong)}</span>`:''}${!wg&&r.re?`<span class="w">${r.re.wrong?'끝까지 틀린 번호 '+esc(r.re.wrong):'2차까지 다시 풀어 모두 고쳤어요'}</span>`:''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`;
   }
   if(ed)h+=`<div class="gacts"><button type="button" class="btn" data-gadd="${g.id}" data-n="">+ 항목 추가</button>${isWG(g)&&g.nodes.some(hasCh)?`<button type="button" class="btn" data-gflat="${g.id}">묶음 풀어 한 줄로</button>`:''}${canRegroup(g)?`<button type="button" class="btn" data-gstep="${g.id}">${esc((walk(g.nodes,[]).find(x=>isStep(x.n))||{n:{t:'첫 단계'}}).n.t)} 먼저 전부 풀기</button>`:''}<button type="button" class="btn danger" data-act="delGoal" data-gid="${g.id}" style="margin:0">목표 지우기</button><button type="button" class="btn main2" data-act="doneEdit">편집 끝</button></div>`;
   return h+'</section>';
@@ -919,7 +934,7 @@ function rPaint(){const t=num($('rTotal').value),c=num($('rCorrect').value);$('r
   const on=$('rRe').checked;$('rReIn').hidden=!on;if(!on)return;
   if(!t||c==null||c>t){$('rReHint').textContent='문제 수와 맞은 개수를 먼저 넣으면 다시 풀기 정답률을 계산해요.';return}
   const w1=t-c,w2=wrongCount($('rReWrong').value);
-  $('rReHint').textContent=w2>w1?`처음 틀린 문제(${w1}개)보다 많이 적었어요.`:`처음 틀린 ${w1}개 중 ${w1-w2}개를 고쳤어요 · 다시 풀기 후 정답률 ${Math.round((t-w2)/t*100)}%`}
+  $('rReHint').textContent=w2>w1?`처음 틀린 문제(${w1}개)보다 많이 적었어요.`:`처음 틀린 ${w1}개 중 ${w1-w2}개를 고쳤어요 · 2차 후 정답률 ${Math.round((t-w2)/t*100)}%`}
 $('rRe').onchange=rPaint;$('rReWrong').oninput=rPaint;
 function openRec(gid,id){
   const g=goals.find(x=>x.id===gid);if(!g)return;const w=walk(g.nodes,[]).find(x=>x.n.id===id);if(!w)return;
@@ -958,7 +973,7 @@ $('rf').onsubmit=e=>{
   if(c!=null&&c>t){$('rErr').textContent='맞은 개수가 문제 수보다 많아요.';return}
   const re=!rWG&&$('rRe').checked,rw=$('rReWrong').value.trim();
   if(re&&(t==null||c==null)){$('rErr').textContent='다시 풀기를 기록하려면 문제 수와 맞은 개수도 넣어 주세요.';return}
-  if(re&&wrongCount(rw)>t-c){$('rErr').textContent='다시 틀린 문제가 처음 틀린 문제보다 많아요.';return}
+  if(re&&wrongCount(rw)>t-c){$('rErr').textContent='2차 후에도 틀린 문제가 처음 틀린 문제보다 많아요.';return}
   const gid=rG,id=rN;closeRec();
   mutGoal(gid,g=>{const r=findNode(g.nodes,id);if(!r)return false;const n=r.n;
     const rec={};if(date)rec.date=date;if(t!=null)rec.total=t;if(c!=null)rec.correct=c;if(wr)rec.wrong=wr;if(memo)rec.memo=memo;
@@ -978,6 +993,7 @@ function goalClick(b){
   if(b.dataset.gnx){clearDates(b.dataset.gnx,b.dataset.n);return true}
   /* word book grouped by 10 → plain Day 1, Day 2, … list; records, dates and checks stay on each day */
   if(b.dataset.gflat){mutGoal(b.dataset.gflat,g=>{const L=walk(g.nodes,[]).filter(x=>!hasCh(x.n)).map(x=>x.n);if(L.length===g.nodes.length)return false;g.nodes=L;return `묶음을 풀어 ${L.length}개를 한 줄로 놓았어요`});return true}
+  if(b.dataset.gtab){const id=b.dataset.gtab,k=b.dataset.k;if(gTab[id]===k)delete gTab[id];else gTab[id]=k;saveTab();render();return true}
   if(b.dataset.gstep){mutGoal(b.dataset.gstep,g=>{const before=gLeaves(g).length,nn=stepRegroup(g.nodes);if(!nn.length||nn.flatMap(leaves).length!==before)return false;g.nodes=nn;g.par=false;
     return `${nn.map(s=>s.t).join(' 다 끝나면 → ')} 순서로 바꿨어요`});return true}
   if(b.dataset.gemo){const e=b.dataset.e;mutGoal(b.dataset.gemo,g=>{if(g.emo===e)return false;g.emo=e;return null});return true}
