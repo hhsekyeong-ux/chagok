@@ -350,6 +350,7 @@ span.gcar{visibility:hidden}
 .grl li:first-child{border-top:0}
 .grl b{font-weight:700}
 .grl .w{grid-column:1/-1;font-size:13px;color:var(--red);font-weight:600}
+.grl .ok{grid-column:1/-1;font-size:13px;font-weight:700;color:light-dark(#1d7a3e,#6fd394)}
 .grl .m{grid-column:1/-1;font-size:13px;color:var(--soft)}
 .grl .d{font-size:12px;color:var(--soft);font-weight:600}
 .gdue{font-size:12px;font-weight:700;color:var(--soft);background:var(--fill);border-radius:6px;padding:1px 6px;white-space:nowrap;text-decoration:none;display:inline-block}
@@ -866,7 +867,7 @@ function goalCard(g){
     h+=`<div class="gtabs">${tabs.map(([k,l,c])=>`<button type="button" data-gtab="${g.id}" data-k="${k}" aria-pressed="${k===cur}">${l} <small>${c}</small></button>`).join('')}</div>`;
     if(cur==='tree')h+=`<ul class="gtree">${g.nodes.map(n=>nodeHtml(g,n,false)).join('')}</ul>`;
     if(cur==='stuck')h+=`<ul class="grl">${st.map(({n,path})=>`<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="w">끝까지 틀린 번호 ${esc(n.rec.re.wrong)}</span></li>`).join('')}</ul>`;
-    if(cur==='rec')h+=`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · 1차 <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}${rePct(r)!=null?` → 2차 후 <b>${rePct(r)}%</b>`:''}</span>${r.wrong?`<span class="w">${wg?'틀린 단어 '+esc(wordItems(r.wrong).map(x=>x.m?x.w+'('+x.m+')':x.w).join(', ')):'틀린 번호 '+esc(r.wrong)}</span>`:''}${!wg&&r.re?`<span class="w">${r.re.wrong?'끝까지 틀린 번호 '+esc(r.re.wrong):'2차까지 다시 풀어 모두 고쳤어요'}</span>`:''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`;
+    if(cur==='rec')h+=`<ul class="grl">${rs.map(({n,path})=>{const r=n.rec,p=recOk(r)?Math.round(r.correct/r.total*100):null;return `<li><span><b>${esc(n.t)}</b> <span class="d">${esc(path.slice(-2).join(' › '))}</span></span><span class="d">${r.date?md(r.date):''}${p!=null?` · 1차 <b style="color:${p<70?'var(--red)':'var(--c)'}">${p}%</b> (${r.correct}/${r.total})`:''}${rePct(r)!=null?` → 2차 후 <b>${rePct(r)}%</b>`:''}</span>${r.wrong?`<span class="w">${wg?'틀린 단어 '+esc(wordItems(r.wrong).map(x=>x.m?x.w+'('+x.m+')':x.w).join(', ')):'틀린 번호 '+esc(r.wrong)}</span>`:''}${!wg&&r.re?(r.re.wrong?`<span class="w">끝까지 틀린 번호 ${esc(r.re.wrong)}</span>`:'<span class="ok">✓ 2차까지 다시 풀어 모두 고쳤어요</span>'):''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</li>`}).join('')}</ul>`;
   }
   if(ed)h+=`<div class="gacts"><button type="button" class="btn" data-gadd="${g.id}" data-n="">+ 항목 추가</button>${isWG(g)&&g.nodes.some(hasCh)?`<button type="button" class="btn" data-gflat="${g.id}">묶음 풀어 한 줄로</button>`:''}${canRegroup(g)?`<button type="button" class="btn" data-gstep="${g.id}">${esc((walk(g.nodes,[]).find(x=>isStep(x.n))||{n:{t:'첫 단계'}}).n.t)} 먼저 전부 풀기</button>`:''}<button type="button" class="btn danger" data-act="delGoal" data-gid="${g.id}" style="margin:0">목표 지우기</button><button type="button" class="btn main2" data-act="doneEdit">편집 끝</button></div>`;
   return h+'</section>';
